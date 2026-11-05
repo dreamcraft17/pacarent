@@ -1,9 +1,15 @@
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using PacaRent.Infra.Data;
 
 #nullable disable
 
 namespace PacaRent.Infra.Data.Migrations;
 
+// Attributes were missing, so EF never discovered/applied this migration on Postgres.
+// Up() is idempotent (IF NOT EXISTS) in case the schema was patched by hand meanwhile.
+[DbContext(typeof(PacaRentDbContext))]
+[Migration("20261013140000_AddSewaPacarCategory")]
 /// <inheritdoc />
 public partial class AddSewaPacarCategory : Migration
 {

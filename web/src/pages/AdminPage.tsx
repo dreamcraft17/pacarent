@@ -58,11 +58,11 @@ export default function AdminPage() {
   const refresh = async () => {
     setRefreshing(true);
     await Promise.allSettled([
-      api<PendingPartner[]>('/api/admin/partners/pending').then(setPending),
-      api<AdminReport[]>('/api/admin/reports').then(setReports),
-      api<PendingPayment[]>('/api/admin/payments/pending-release').then(setPayments),
-      api<AuditLog[]>('/api/admin/audit-logs').then(setLogs),
-      api<PlatformSettings>('/api/admin/settings').then(setSettings),
+      api<PendingPartner[]>('/api/v1/admin/partners/pending').then(setPending),
+      api<AdminReport[]>('/api/v1/admin/reports').then(setReports),
+      api<PendingPayment[]>('/api/v1/admin/payments/pending-release').then(setPayments),
+      api<AuditLog[]>('/api/v1/admin/audit-logs').then(setLogs),
+      api<PlatformSettings>('/api/v1/admin/settings').then(setSettings),
     ]);
     setRefreshing(false);
   };
@@ -72,7 +72,7 @@ export default function AdminPage() {
     const next = { ...settings, ...patch };
     setSettings(next);
     setSavingSettings(true);
-    api<PlatformSettings>('/api/admin/settings', {
+    api<PlatformSettings>('/api/v1/admin/settings', {
       method: 'PUT',
       body: JSON.stringify(next),
     })
@@ -186,7 +186,7 @@ export default function AdminPage() {
                 <button
                   type="button"
                   className="v3-btn-secondary"
-                  onClick={() => api(`/api/admin/partners/${p.userId}/approve`, { method: 'POST' }).then(refresh)}
+                  onClick={() => api(`/api/v1/admin/partners/${p.userId}/approve`, { method: 'POST' }).then(refresh)}
                 >
                   Approve
                 </button>
@@ -196,7 +196,7 @@ export default function AdminPage() {
                   onClick={() => {
                     const reason = prompt('Alasan penolakan:');
                     if (!reason) return;
-                    api(`/api/admin/partners/${p.userId}/reject`, {
+                    api(`/api/v1/admin/partners/${p.userId}/reject`, {
                       method: 'POST',
                       body: JSON.stringify({ reason }),
                     }).then(refresh);
@@ -226,14 +226,14 @@ export default function AdminPage() {
                 <button
                   type="button"
                   className="v3-btn-secondary"
-                  onClick={() => api(`/api/admin/reports/${r.id}/resolve`, { method: 'POST' }).then(refresh)}
+                  onClick={() => api(`/api/v1/admin/reports/${r.id}/resolve`, { method: 'POST' }).then(refresh)}
                 >
                   Resolve
                 </button>
                 <button
                   type="button"
                   className="v3-btn-secondary v3-btn-danger"
-                  onClick={() => api(`/api/admin/users/${r.targetId}/block`, { method: 'POST' }).then(refresh)}
+                  onClick={() => api(`/api/v1/admin/users/${r.targetId}/block`, { method: 'POST' }).then(refresh)}
                 >
                   Block target
                 </button>
@@ -257,7 +257,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 className="v3-btn-secondary"
-                onClick={() => api(`/api/admin/payments/${p.id}/release`, { method: 'POST' }).then(refresh)}
+                onClick={() => api(`/api/v1/admin/payments/${p.id}/release`, { method: 'POST' }).then(refresh)}
               >
                 Release dana
               </button>

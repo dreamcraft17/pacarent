@@ -22,7 +22,7 @@ export default function ProfilePage() {
   const [photoRevision, setPhotoRevision] = useState(() => Date.now());
 
   useEffect(() => {
-    api<any>('/api/auth/me').then((me) => {
+    api<any>('/api/v1/auth/me').then((me) => {
       if (me.profile) {
         setForm({
           fullName: me.profile.fullName ?? '',
@@ -46,7 +46,7 @@ export default function ProfilePage() {
     try {
       const body = new FormData();
       body.append('file', file);
-      const res = await api<{ photoUrl: string }>('/api/profile/photo', { method: 'POST', body });
+      const res = await api<{ photoUrl: string }>('/api/v1/profile/photo', { method: 'POST', body });
       setForm((f) => ({ ...f, photoUrl: res.photoUrl }));
       setPhotoRevision(Date.now());
       await refreshMe();
@@ -62,7 +62,7 @@ export default function ProfilePage() {
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    await api('/api/profile', { method: 'PUT', body: JSON.stringify(form) });
+    await api('/api/v1/profile', { method: 'PUT', body: JSON.stringify(form) });
     await refreshMe();
     setSaved(true);
   };

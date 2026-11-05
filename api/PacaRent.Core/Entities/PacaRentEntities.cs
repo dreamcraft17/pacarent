@@ -14,6 +14,8 @@ public class User
     public DateTime TermsAcceptedAt { get; set; }
     public int FailedLoginAttempts { get; set; }
     public DateTime? LoginLockedUntil { get; set; }
+    /// <summary>Kapan email/HP terverifikasi lewat OTP. Null = belum verifikasi.</summary>
+    public DateTime? ContactVerifiedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public UserProfile? Profile { get; set; }
@@ -89,7 +91,8 @@ public class Booking
     public DateTime? CompletedAt { get; set; }
     public DateTime? ClaimDeadline { get; set; }
     public decimal TotalAmount { get; set; }
-    /// <summary>Pesan customer dan pendamping untuk negosiasi detail booking.</summary>
+    /// <summary>LEGACY — pesan chat sekarang di tabel Messages. Kolom dibiarkan untuk rollback,
+    /// jangan dipakai di kode baru; drop di migration berikutnya.</summary>
     public string ChatJson { get; set; } = "[]";
 
     /// <summary>Booking dari customer dengan langganan Pro — ditandai prioritas ke mitra (Tahap membership).</summary>
@@ -107,9 +110,25 @@ public class Conversation
     public User User { get; set; } = null!;
     public Guid PartnerId { get; set; }
     public User Partner { get; set; } = null!;
+    /// <summary>LEGACY — pesan sekarang di tabel Messages. Jangan dipakai di kode baru.</summary>
     public string MessagesJson { get; set; } = "[]";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Satu pesan chat — milik sebuah booking ATAU sebuah conversation (tepat satu yang diisi).
+/// Append-only row, jadi kirim pesan bersamaan nggak saling timpa.</summary>
+public class Message
+{
+    public Guid Id { get; set; }
+    public Guid? BookingId { get; set; }
+    public Booking? Booking { get; set; }
+    public Guid? ConversationId { get; set; }
+    public Conversation? Conversation { get; set; }
+    public Guid SenderId { get; set; }
+    public User Sender { get; set; } = null!;
+    public string Text { get; set; } = "";
+    public DateTime SentAt { get; set; } = DateTime.UtcNow;
 }
 
 public class Payment
@@ -171,6 +190,7 @@ public class OtpChallenge
     public string CodeHash { get; set; } = "";
     public DateTime ExpiresAt { get; set; }
     public bool Used { get; set; }
+    public int FailedAttempts { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 

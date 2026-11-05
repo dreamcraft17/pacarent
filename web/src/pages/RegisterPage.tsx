@@ -102,7 +102,8 @@ export default function RegisterPage() {
         accessToken?: string;
         refreshToken?: string;
         requiresOtp?: boolean;
-      }>('/api/auth/register', {
+        destination?: string;
+      }>('/api/v1/auth/register', {
         method: 'POST',
         body: JSON.stringify({ ...form, gender: form.gender || null, termsAccepted: true }),
       });
@@ -116,7 +117,7 @@ export default function RegisterPage() {
       }
 
       if (data.requiresOtp) {
-        nav('/login', { state: { message: 'Sip, akun lo jadi. Verifikasi OTP dulu, terus masuk.', from } });
+        nav('/login', { state: { otpDestination: data.destination, from } });
         return;
       }
 

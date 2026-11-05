@@ -14,12 +14,15 @@ type Me = {
   email?: string;
   phone?: string;
   role: string;
+  contactVerified?: boolean;
   profile?: {
     fullName: string;
     city: string;
     photoUrl?: string | null;
     emergencyContactName?: string | null;
     emergencyContactPhone?: string | null;
+    birthDate?: string;
+    gender?: string | null;
   };
 };
 
@@ -27,7 +30,8 @@ type AuthContextValue = {
   me: Me | null;
   loading: boolean;
   login: (login: string, password: string) => Promise<void>;
-  logout: () => void;
+  verifyOtp: (destination: string, code: string) => Promise<void>;
+  logout: () => Promise<void>;
   refreshMe: () => Promise<void>;
 };
 
@@ -39,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshMe = useCallback(async () => {
     try {
-      const data = await api<Me>('/api/auth/me');
+      const data = await api<Me>('/api/v1/auth/me');
       setMe(data);
     } catch {
       setMe(null);
@@ -51,24 +55,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshMe]);
 
   const login = useCallback(async (loginId: string, password: string) => {
-    // Login response still includes the tokens in the JSON body for
-    // backward-compat callers, but the API also sets them as an httpOnly
-    // cookie — that cookie is what every subsequent request actually relies on.
-    await api('/api/auth/login', {
+    // The API sets the session as httpOnly cookies; the JSON body is for non-browser clients.
+    // Throws ApiRequestError — code 'contact_unverified' means an OTP was just sent.
+    await api('/api/v1/auth/login', {
       method: 'POST',
       body: JSON.stringify({ login: loginId, password }),
     });
     await refreshMe();
   }, [refreshMe]);
 
-  const logout = useCallback(() => {
-    api('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+  const verifyOtp = useCallback(async (destination: string, code: string) => {
+    await api('/api/v1/auth/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify({ destination, code }),
+    });
+    await refreshMe();
+  }, [refreshMe]);
+
+  const logout = useCallback(async () => {
     setMe(null);
+    await api('/api/v1/auth/logout', { method: 'POST' }).catch(() => undefined);
   }, []);
 
   const value = useMemo(
-    () => ({ me, loading, login, logout, refreshMe }),
-    [me, loading, login, logout, refreshMe],
+    () => ({ me, loading, login, verifyOtp, logout, refreshMe }),
+    [me, loading, login, verifyOtp, logout, refreshMe],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

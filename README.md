@@ -1,7 +1,7 @@
 # PacaRent
 
 > **Author:** Dozer  
-> **Last updated:** 2026-10-18
+> **Last updated:** 2026-10-26
 
 Platform web **plus one / teman kencan**: daftar → jelajahi pendamping → booking → bayar tarif (DOKU mock) → selesai → ulasan. **Membership** Plus/Pro (ala dating-app ladder, mock billing): [`docs/MONETIZATION-SUBSCRIPTION.md`](docs/MONETIZATION-SUBSCRIPTION.md). MVP monorepo: API ASP.NET Core + SPA React.
 
@@ -110,12 +110,22 @@ Dijalankan dari folder `web/`:
 | `npm run preview` | Preview build production |
 | `npm run lint` | `oxlint` |
 
-## Tes API
+## Tes
 
 ```bash
-cd api
-dotnet test
+# API (unit + integration)
+cd api && dotnet test
+
+# Web (Vitest)
+cd web && npm test
+
+# Web E2E smoke (butuh dev server atau PLAYWRIGHT_BASE_URL)
+cd web && npx playwright install chromium && npm run test:e2e
 ```
+
+**Production guard:** API refuse start di `Production` jika OTP/payment/DOKU mock/SMTP mock masih aktif — lihat `PacaRent.Core/Support/ProductionStartupGuard.cs`.
+
+**CI:** `.github/workflows/ci.yml`
 
 ## Deploy
 

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PacaRent.Api.Extensions;
 using PacaRent.Api.Models;
@@ -10,42 +11,44 @@ using PacaRent.Infra.Services;
 
 namespace PacaRent.Api.Controllers;
 
-[ApiController]
-[Route("api/reviews")]
+[Route("api/v1/reviews")]
 [Authorize]
-public class ReviewsController(PacaRentDbContext db, IAuditService audit) : ControllerBase
+public class ReviewsController(PacaRentDbContext db, IAuditService audit) : ApiControllerBase
 {
     [HttpPost]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Create([FromBody] CreateReviewRequest req, CancellationToken ct)
     {
-        var userId = HttpContext.GetUserId();
-        if (userId is null) return Unauthorized();
+        var userId = CurrentUserId;
+        if (userId is null) return UnauthorizedError();
         if (req.Rating is < 1 or > 5)
         {
-            return BadRequest(new ApiError("rating_invalid", "Rating 1-5."));
+            return BadRequestError("rating_invalid", "Rating 1-5.");
         }
 
-        var booking = await db.Bookings.FirstOrDefaultAsync(b => b.Id == req.BookingId, ct);
-        if (booking is null) return NotFound();
-        if (booking.Status != BookingStatus.Completed)
-        {
-            return BadRequest(new ApiError("not_completed", "Ulasan hanya setelah layanan selesai."));
-        }
-
+        var booking = await db.Bookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == req.BookingId, ct);
+        if (booking is null) return NotFoundError("booking_not_found", "Booking tidak ditemukan.");
         if (booking.UserId != userId && booking.PartnerId != userId)
         {
-            return Forbid();
+            return ForbiddenError();
         }
 
-        if (req.TargetId != booking.UserId && req.TargetId != booking.PartnerId)
+        if (booking.Status != BookingStatus.Completed)
         {
-            return BadRequest(new ApiError("invalid_target", "Target ulasan tidak valid."));
+            return ConflictError("not_completed", "Ulasan hanya setelah layanan selesai.");
+        }
+
+        // You review the other party — never yourself.
+        var expectedTarget = booking.UserId == userId ? booking.PartnerId : booking.UserId;
+        if (req.TargetId != expectedTarget)
+        {
+            return BadRequestError("invalid_target", "Target ulasan tidak valid.");
         }
 
         var exists = await db.Reviews.AnyAsync(r => r.BookingId == req.BookingId && r.ReviewerId == userId, ct);
         if (exists)
         {
-            return Conflict(new ApiError("already_reviewed", "Anda sudah memberi ulasan."));
+            return ConflictError("already_reviewed", "Anda sudah memberi ulasan.");
         }
 
         var review = new Review
@@ -55,11 +58,20 @@ public class ReviewsController(PacaRentDbContext db, IAuditService audit) : Cont
             ReviewerId = userId.Value,
             TargetId = req.TargetId,
             Rating = req.Rating,
-            Comment = req.Comment?.Trim()
+            Comment = string.IsNullOrWhiteSpace(req.Comment) ? null : req.Comment.Trim()
         };
         db.Reviews.Add(review);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Unique (BookingId, ReviewerId) — a concurrent duplicate submit.
+            return ConflictError("already_reviewed", "Anda sudah memberi ulasan.");
+        }
+
         await audit.LogAsync(userId, "create_review", "review", review.Id.ToString(), null, ct);
-        return Ok(review);
+        return Created($"{ApiVersioning.Prefix}/reviews/{review.Id}", review.ToDto());
     }
 }

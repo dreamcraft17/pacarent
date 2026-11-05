@@ -1,30 +1,34 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PacaRent.Api.Extensions;
+using PacaRent.Api.Models;
 using PacaRent.Infra.Services;
 
 namespace PacaRent.Api.Controllers;
 
-[ApiController]
-[Route("api/notifications")]
+[Route("api/v1/notifications")]
 [Authorize]
-public class NotificationsController(INotificationService notifications) : ControllerBase
+public class NotificationsController(INotificationService notifications) : ApiControllerBase
 {
+    /// <summary>Latest 50 unread notifications.</summary>
     [HttpGet]
     public async Task<IActionResult> Unread(CancellationToken ct)
     {
-        var userId = HttpContext.GetUserId();
-        if (userId is null) return Unauthorized();
+        var userId = CurrentUserId;
+        if (userId is null) return UnauthorizedError();
         var items = await notifications.GetUnreadAsync(userId.Value, ct);
-        return Ok(items);
+        return Ok(items.Select(n => n.ToDto()).ToList());
     }
 
     [HttpPost("{id:guid}/read")]
     public async Task<IActionResult> MarkRead(Guid id, CancellationToken ct)
     {
-        var userId = HttpContext.GetUserId();
-        if (userId is null) return Unauthorized();
-        await notifications.MarkReadAsync(userId.Value, id, ct);
+        var userId = CurrentUserId;
+        if (userId is null) return UnauthorizedError();
+        if (!await notifications.MarkReadAsync(userId.Value, id, ct))
+        {
+            return NotFoundError("notification_not_found", "Notifikasi tidak ditemukan.");
+        }
+
         return Ok(new { read = true });
     }
 }

@@ -55,7 +55,8 @@ public static class DataSeeder
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin123!"),
             Role = UserRole.Admin,
             TermsAccepted = true,
-            TermsAcceptedAt = DateTime.UtcNow
+            TermsAcceptedAt = DateTime.UtcNow,
+            ContactVerifiedAt = DateTime.UtcNow
         };
         admin.Profile = new UserProfile
         {

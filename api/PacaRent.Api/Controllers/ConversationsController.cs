@@ -1,59 +1,92 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PacaRent.Api.Extensions;
 using PacaRent.Api.Models;
 using PacaRent.Core.Entities;
 using PacaRent.Core.Enums;
+using PacaRent.Core.Rules;
 using PacaRent.Infra.Data;
 using PacaRent.Infra.Services;
 
 namespace PacaRent.Api.Controllers;
 
-[ApiController]
-[Route("api/conversations")]
+[Route("api/v1/conversations")]
 [Authorize]
 public class ConversationsController(
     PacaRentDbContext db,
     INotificationService notify,
-    IAuditService audit) : ControllerBase
+    IAuditService audit) : ApiControllerBase
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private const int MaxMessagePage = 500;
 
     [HttpGet]
-    public async Task<IActionResult> List(CancellationToken ct)
+    public async Task<IActionResult> List([FromQuery] int? limit, [FromQuery] int? offset, CancellationToken ct)
     {
-        var userId = HttpContext.GetUserId();
-        if (userId is null) return Unauthorized();
+        var userId = CurrentUserId;
+        if (userId is null) return UnauthorizedError();
+        var (take, skip) = Page(limit, offset);
 
-        var items = await db.Conversations.AsNoTracking()
-            .Include(x => x.User).ThenInclude(x => x.Profile)
-            .Include(x => x.Partner).ThenInclude(x => x.Profile)
-            .Where(x => x.UserId == userId || x.PartnerId == userId)
+        var q = db.Conversations.AsNoTracking().Where(x => x.UserId == userId || x.PartnerId == userId);
+        var total = await q.CountAsync(ct);
+        var items = await q
             .OrderByDescending(x => x.UpdatedAt)
-            .Take(100)
+            .Skip(skip)
+            .Take(take)
+            .Select(x => new
+            {
+                x.Id,
+                x.UserId,
+                x.UpdatedAt,
+                User = new { x.User.Id, x.User.Profile!.FullName, x.User.Profile.City, x.User.Profile.PhotoUrl },
+                Partner = new { x.Partner.Id, x.Partner.Profile!.FullName, x.Partner.Profile.City, x.Partner.Profile.PhotoUrl },
+                LastMessage = db.Messages
+                    .Where(m => m.ConversationId == x.Id)
+                    .OrderByDescending(m => m.SentAt)
+                    .Select(m => new { m.Id, m.SenderId, m.Text, m.SentAt })
+                    .FirstOrDefault(),
+            })
             .ToListAsync(ct);
 
-        return Ok(items.Select(x => ToSummary(x, userId.Value)));
+        SetTotalCount(total);
+        return Ok(items.Select(x =>
+        {
+            var other = x.UserId == userId ? x.Partner : x.User;
+            return new ConversationSummaryDto(
+                x.Id,
+                new ConversationPersonDto(other.Id, other.FullName, other.City, other.PhotoUrl),
+                x.LastMessage is null ? null : new ChatMessageDto(x.LastMessage.Id, x.LastMessage.SenderId, x.LastMessage.Text, x.LastMessage.SentAt),
+                x.UpdatedAt);
+        }).ToList());
     }
 
+    /// <summary>Opens (or reuses) the conversation with a partner. 201 when created, 200 when it existed.</summary>
     [HttpPost]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Create([FromBody] CreateConversationRequest req, CancellationToken ct)
     {
-        var userId = HttpContext.GetUserId();
-        if (userId is null) return Unauthorized();
-        if (req.PartnerId == userId) return BadRequest(new ApiError("invalid_partner", "Pilih profil orang lain untuk mulai chat."));
+        var userId = CurrentUserId;
+        if (userId is null) return UnauthorizedError();
+        if (req.PartnerId == userId) return BadRequestError("invalid_partner", "Pilih profil orang lain untuk mulai chat.");
 
-        var partner = await db.Users.Include(x => x.PartnerProfile)
+        var opening = req.OpeningMessage?.Trim();
+        if (opening is { Length: > BusinessRules.MaxChatMessageLength })
+        {
+            return BadRequestError("invalid_message", "Pesan maksimal 2.000 karakter.");
+        }
+
+        var partner = await db.Users.AsNoTracking().Include(x => x.PartnerProfile)
             .FirstOrDefaultAsync(x => x.Id == req.PartnerId && x.Role == UserRole.Partner && x.Status == UserStatus.Active, ct);
         if (partner?.PartnerProfile?.VerificationStatus != VerificationStatus.Approved)
         {
-            return BadRequest(new ApiError("partner_unavailable", "Profil pendamping ini belum tersedia."));
+            return BadRequestError("partner_unavailable", "Profil pendamping ini belum tersedia.");
         }
 
+        var now = DateTime.UtcNow;
         var conversation = await db.Conversations.FirstOrDefaultAsync(
             x => x.UserId == userId && x.PartnerId == req.PartnerId, ct);
+        var created = conversation is null;
         if (conversation is null)
         {
             conversation = new Conversation
@@ -62,101 +95,105 @@ public class ConversationsController(
                 UserId = userId.Value,
                 PartnerId = req.PartnerId,
                 MessagesJson = "[]",
+                CreatedAt = now,
+                UpdatedAt = now,
             };
             db.Conversations.Add(conversation);
         }
 
-        var opening = req.OpeningMessage?.Trim();
-        ChatMessageDto? firstMessage = null;
+        Message? firstMessage = null;
         if (!string.IsNullOrWhiteSpace(opening))
         {
-            if (opening.Length > 2000) return BadRequest(new ApiError("invalid_message", "Pesan maksimal 2.000 karakter."));
-            var messages = ReadMessages(conversation.MessagesJson).ToList();
-            firstMessage = new ChatMessageDto(Guid.NewGuid(), userId.Value, opening, DateTime.UtcNow);
-            messages.Add(firstMessage);
-            conversation.MessagesJson = JsonSerializer.Serialize(messages, JsonOptions);
-            conversation.UpdatedAt = firstMessage.SentAt;
+            firstMessage = new Message
+            {
+                Id = Guid.NewGuid(),
+                ConversationId = conversation.Id,
+                SenderId = userId.Value,
+                Text = opening,
+                SentAt = now,
+            };
+            db.Messages.Add(firstMessage);
+            conversation.UpdatedAt = now;
         }
 
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException) when (created)
+        {
+            // Two tabs raced on the unique (UserId, PartnerId) index — the other one won; reuse it.
+            db.ChangeTracker.Clear();
+            var existing = await db.Conversations.AsNoTracking()
+                .FirstAsync(x => x.UserId == userId && x.PartnerId == req.PartnerId, ct);
+            return Ok(new { id = existing.Id });
+        }
+
         if (firstMessage is not null)
         {
             await notify.NotifyAsync(req.PartnerId, NotificationType.Booking, "Ada yang ngajak ngobrol", "Ada pesan baru di chat PacaRent kamu.", ct);
             await audit.LogAsync(userId, "send_conversation_message", "conversation", conversation.Id.ToString(), new { messageId = firstMessage.Id }, ct);
         }
 
-        return Ok(new { id = conversation.Id });
+        var body = new { id = conversation.Id };
+        return created ? Created($"{ApiVersioning.Prefix}/conversations/{conversation.Id}", body) : Ok(body);
     }
 
     [HttpGet("{id:guid}/messages")]
-    public async Task<IActionResult> Messages(Guid id, CancellationToken ct)
+    public async Task<IActionResult> Messages(Guid id, [FromQuery] DateTime? after, CancellationToken ct)
     {
-        var conversation = await GetConversation(id, ct);
-        if (conversation is null) return NotFound();
-        if (!CanAccess(conversation)) return Forbid();
-        return Ok(ReadMessages(conversation.MessagesJson));
+        var conversation = await db.Conversations.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (conversation is null) return NotFoundError("conversation_not_found", "Chat tidak ditemukan.");
+        if (!CanAccess(conversation)) return ForbiddenError();
+
+        var q = db.Messages.AsNoTracking().Where(m => m.ConversationId == id);
+        if (after is not null)
+        {
+            var afterUtc = after.Value.ToUniversalTime();
+            q = q.Where(m => m.SentAt > afterUtc);
+        }
+
+        var messages = await q.OrderByDescending(m => m.SentAt).Take(MaxMessagePage).ToListAsync(ct);
+        return Ok(messages.OrderBy(m => m.SentAt).Select(m => m.ToDto()).ToList());
     }
 
     [HttpPost("{id:guid}/messages")]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Send(Guid id, [FromBody] SendChatMessageRequest req, CancellationToken ct)
     {
-        var userId = HttpContext.GetUserId();
-        if (userId is null) return Unauthorized();
+        var userId = CurrentUserId;
+        if (userId is null) return UnauthorizedError();
         var text = req.Text?.Trim();
-        if (string.IsNullOrWhiteSpace(text) || text.Length > 2000)
+        if (string.IsNullOrWhiteSpace(text) || text.Length > BusinessRules.MaxChatMessageLength)
         {
-            return BadRequest(new ApiError("invalid_message", "Pesan wajib diisi dan maksimal 2.000 karakter."));
+            return BadRequestError("invalid_message", "Pesan wajib diisi dan maksimal 2.000 karakter.");
         }
 
         var conversation = await db.Conversations.FirstOrDefaultAsync(x => x.Id == id, ct);
-        if (conversation is null) return NotFound();
-        if (!CanAccess(conversation)) return Forbid();
+        if (conversation is null) return NotFoundError("conversation_not_found", "Chat tidak ditemukan.");
+        if (!CanAccess(conversation)) return ForbiddenError();
 
-        var message = new ChatMessageDto(Guid.NewGuid(), userId.Value, text, DateTime.UtcNow);
-        var messages = ReadMessages(conversation.MessagesJson).ToList();
-        messages.Add(message);
-        conversation.MessagesJson = JsonSerializer.Serialize(messages, JsonOptions);
+        var message = new Message
+        {
+            Id = Guid.NewGuid(),
+            ConversationId = id,
+            SenderId = userId.Value,
+            Text = text,
+            SentAt = DateTime.UtcNow,
+        };
+        db.Messages.Add(message);
         conversation.UpdatedAt = message.SentAt;
         await db.SaveChangesAsync(ct);
 
         var recipientId = conversation.UserId == userId ? conversation.PartnerId : conversation.UserId;
         await notify.NotifyAsync(recipientId, NotificationType.Booking, "Pesan baru", "Ada pesan baru di chat PacaRent kamu.", ct);
         await audit.LogAsync(userId, "send_conversation_message", "conversation", id.ToString(), new { messageId = message.Id }, ct);
-        return Ok(message);
+        return Created($"{ApiVersioning.Prefix}/conversations/{id}/messages", message.ToDto());
     }
-
-    private async Task<Conversation?> GetConversation(Guid id, CancellationToken ct) =>
-        await db.Conversations.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
 
     private bool CanAccess(Conversation conversation)
     {
-        var userId = HttpContext.GetUserId();
+        var userId = CurrentUserId;
         return userId is not null && (conversation.UserId == userId || conversation.PartnerId == userId);
-    }
-
-    private static object ToSummary(Conversation conversation, Guid viewerId)
-    {
-        var other = conversation.UserId == viewerId ? conversation.Partner : conversation.User;
-        var messages = ReadMessages(conversation.MessagesJson);
-        return new
-        {
-            id = conversation.Id,
-            person = new
-            {
-                id = other.Id,
-                fullName = other.Profile?.FullName,
-                city = other.Profile?.City,
-                photoUrl = other.Profile?.PhotoUrl,
-            },
-            lastMessage = messages.LastOrDefault(),
-            updatedAt = conversation.UpdatedAt,
-        };
-    }
-
-    private static IReadOnlyList<ChatMessageDto> ReadMessages(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw)) return Array.Empty<ChatMessageDto>();
-        try { return JsonSerializer.Deserialize<List<ChatMessageDto>>(raw, JsonOptions) ?? []; }
-        catch (JsonException) { return Array.Empty<ChatMessageDto>(); }
     }
 }

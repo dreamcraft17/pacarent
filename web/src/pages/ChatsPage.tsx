@@ -49,7 +49,7 @@ export default function ChatsPage() {
     let disposed = false;
     const sync = async () => {
       try {
-        const conversations = await api<Conversation[]>('/api/conversations');
+        const conversations = await api<Conversation[]>('/api/v1/conversations');
         if (!disposed) {
           setItems(conversations);
           if (!selectedId && conversations[0]) setSearchParams({ conversation: conversations[0].id }, { replace: true });
@@ -70,7 +70,7 @@ export default function ChatsPage() {
     let disposed = false;
     const sync = async () => {
       try {
-        const next = await api<Message[]>(`/api/conversations/${selected.id}/messages`);
+        const next = await api<Message[]>(`/api/v1/conversations/${selected.id}/messages`);
         if (!disposed) setMessages(next);
       } catch (error) {
         if (!disposed) console.error(error);
@@ -93,7 +93,7 @@ export default function ChatsPage() {
     if (!selected?.id || !text || sending) return;
     setSending(true);
     try {
-      const message = await api<Message>(`/api/conversations/${selected.id}/messages`, { method: 'POST', body: JSON.stringify({ text }) });
+      const message = await api<Message>(`/api/v1/conversations/${selected.id}/messages`, { method: 'POST', body: JSON.stringify({ text }) });
       setMessages((current) => [...current, message]);
       setDraft('');
     } finally {
@@ -108,11 +108,10 @@ export default function ChatsPage() {
     setScheduleOpen(true);
     if (scheduleCategories.length > 0) return;
     try {
-      const res = await api<{ partner: { partnerProfile?: { partnerCategories?: { categoryId: number; category?: { name: string } }[] } } }>(
-        `/api/partners/${selected.person.id}`,
+      const res = await api<{ partner: { partnerProfile?: { categoryOptions?: { id: number; name: string }[] } } }>(
+        `/api/v1/partners/${selected.person.id}`,
       );
-      const categories = (res.partner.partnerProfile?.partnerCategories ?? [])
-        .map((pc) => ({ id: pc.categoryId, name: pc.category?.name ?? 'Lainnya' }));
+      const categories = res.partner.partnerProfile?.categoryOptions ?? [];
       setScheduleCategories(categories);
       if (categories[0]) setScheduleForm((prev) => ({ ...prev, categoryId: String(categories[0].id) }));
     } catch (error) {
@@ -131,7 +130,7 @@ export default function ChatsPage() {
     }
     setScheduleSubmitting(true);
     try {
-      await api('/api/bookings', {
+      await api('/api/v1/bookings', {
         method: 'POST',
         body: JSON.stringify({
           partnerId: selected.person.id,
@@ -155,7 +154,7 @@ export default function ChatsPage() {
     if (!selected) return;
     const description = prompt(c.reportPrompt);
     if (!description) return;
-    await api('/api/reports', {
+    await api('/api/v1/reports', {
       method: 'POST',
       body: JSON.stringify({
         targetType: 'User',

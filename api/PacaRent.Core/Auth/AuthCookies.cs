@@ -11,4 +11,8 @@ namespace PacaRent.Core.Auth;
 public static class AuthCookies
 {
     public const string AccessToken = "pacarent_access";
+
+    /// <summary>Refresh token cookie — httpOnly, scoped to the auth endpoints only.</summary>
+    public const string RefreshToken = "pacarent_refresh";
+    public const string RefreshTokenPath = "/api";
 }

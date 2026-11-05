@@ -98,7 +98,7 @@ describe('RegisterPage validation', () => {
   it('submits with gender left unanswered and does not block on it', async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockImplementation(async (url: string) => {
-      if (typeof url === 'string' && url.includes('/api/auth/register')) {
+      if (typeof url === 'string' && url.includes('/api/v1/auth/register')) {
         return {
           ok: true,
           status: 200,
@@ -118,7 +118,7 @@ describe('RegisterPage validation', () => {
     await submit(user);
 
     await waitFor(() => {
-      const registerCall = fetchMock.mock.calls.find(([url]) => String(url).includes('/api/auth/register'));
+      const registerCall = fetchMock.mock.calls.find(([url]) => String(url).includes('/api/v1/auth/register'));
       expect(registerCall).toBeDefined();
       const body = JSON.parse(String(registerCall![1].body));
       expect(body.gender).toBeNull();

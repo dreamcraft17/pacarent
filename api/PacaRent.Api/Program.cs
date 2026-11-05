@@ -1,12 +1,20 @@
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using PacaRent.Api.Background;
+using PacaRent.Api.Extensions;
+using PacaRent.Api.Models;
+using PacaRent.Core.Enums;
 using PacaRent.Core.Options;
+using PacaRent.Core.Support;
 using PacaRent.Infra;
 using PacaRent.Infra.Data;
 
@@ -30,8 +38,9 @@ if (!File.Exists(settingsOverrideFullPath))
 builder.Configuration.AddJsonFile(settingsOverridePath, optional: true, reloadOnChange: true);
 // PlatformSettingsService calls Reload() explicitly after writing the override
 // file above — IConfigurationRoot isn't registered in DI by default.
-builder.Services.AddSingleton<Microsoft.Extensions.Configuration.IConfigurationRoot>(builder.Configuration);
+builder.Services.AddSingleton<IConfigurationRoot>(builder.Configuration);
 
+// ── Startup guards ───────────────────────────────────────────────────────────
 var pacaRentSection = builder.Configuration.GetSection(PacaRentSettings.SectionName).Get<PacaRentSettings>() ?? new PacaRentSettings();
 if (builder.Environment.IsProduction() && string.IsNullOrWhiteSpace(pacaRentSection.DocumentEncryptionKey))
 {
@@ -41,12 +50,44 @@ if (builder.Environment.IsProduction() && string.IsNullOrWhiteSpace(pacaRentSect
         "encrypted with a key anyone reading the source code already knows.");
 }
 
-builder.Services.AddPacaRentInfrastructure(builder.Configuration);
-builder.Services.AddControllers().AddJsonOptions(o =>
+var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>() ?? new JwtSettings();
+if (builder.Environment.IsProduction() && (string.IsNullOrWhiteSpace(jwt.Secret) || jwt.Secret.Length < 32))
 {
-    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-    o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
-});
+    throw new InvalidOperationException(
+        "Jwt:Secret (Jwt__Secret) must be set (min. 32 chars) in production. Refusing to start with the hardcoded dev secret.");
+}
+
+var dokuSection = builder.Configuration.GetSection(DokuSettings.SectionName).Get<DokuSettings>() ?? new DokuSettings();
+var smtpSection = builder.Configuration.GetSection(SmtpSettings.SectionName).Get<SmtpSettings>() ?? new SmtpSettings();
+ProductionStartupGuard.Assert(builder.Environment.IsProduction(), pacaRentSection, dokuSection, smtpSection);
+
+var secret = string.IsNullOrWhiteSpace(jwt.Secret)
+    ? "dev-only-jwt-secret-min-32-characters-long!!"
+    : jwt.Secret;
+
+// ── Services ─────────────────────────────────────────────────────────────────
+builder.Services.AddPacaRentInfrastructure(builder.Configuration);
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(o =>
+    {
+        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    })
+    .ConfigureApiBehaviorOptions(o =>
+    {
+        // Model-validation failures use the same ApiError shape as every other error.
+        o.InvalidModelStateResponseFactory = ctx =>
+        {
+            var errors = ctx.ModelState
+                .Where(kv => kv.Value?.Errors.Count > 0)
+                .ToDictionary(
+                    kv => string.IsNullOrEmpty(kv.Key) ? "body" : char.ToLowerInvariant(kv.Key[0]) + kv.Key[1..],
+                    kv => kv.Value!.Errors.Select(e => string.IsNullOrEmpty(e.ErrorMessage) ? "Nilai tidak valid." : e.ErrorMessage).ToArray());
+            return new BadRequestObjectResult(new ApiError("validation_error", "Data yang dikirim belum valid.", errors));
+        };
+    });
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -54,7 +95,7 @@ builder.Services.AddSwaggerGen(c =>
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         In = ParameterLocation.Header,
-        Description = "JWT Bearer token",
+        Description = "JWT Bearer token (browser clients use the httpOnly cookie instead)",
         Name = "Authorization",
         Type = SecuritySchemeType.Http,
         Scheme = "bearer",
@@ -73,17 +114,15 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddHostedService<PacaRentBackgroundService>();
+builder.Services.AddHostedService<EmailDispatcher>();
 builder.Services.AddHealthChecks();
 
-var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>() ?? new JwtSettings();
-if (builder.Environment.IsProduction() && string.IsNullOrWhiteSpace(jwt.Secret))
+// Behind nginx on 127.0.0.1: trust X-Forwarded-For/Proto from loopback only (the default
+// KnownProxies), so rate limiting partitions by the real client IP and cookies see https.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
-    throw new InvalidOperationException(
-        "Jwt:Secret (Jwt__Secret) must be set in production. Refusing to start with the hardcoded dev secret.");
-}
-var secret = string.IsNullOrWhiteSpace(jwt.Secret)
-    ? "dev-only-jwt-secret-min-32-characters-long!!"
-    : jwt.Secret;
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -97,12 +136,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidIssuer = jwt.Issuer,
             ValidAudience = jwt.Audience,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
-            RoleClaimType = System.Security.Claims.ClaimTypes.Role
+            RoleClaimType = ClaimTypes.Role,
+            ClockSkew = TimeSpan.FromMinutes(1),
         };
-        // Prefer the httpOnly cookie; fall back to an Authorization header for
-        // any non-browser client that still wants to send a Bearer token.
         options.Events = new JwtBearerEvents
         {
+            // Prefer the httpOnly cookie; fall back to an Authorization header for
+            // any non-browser client that still wants to send a Bearer token.
             OnMessageReceived = context =>
             {
                 if (string.IsNullOrEmpty(context.Token) &&
@@ -111,20 +151,100 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     context.Token = cookieToken;
                 }
                 return Task.CompletedTask;
-            }
+            },
+            // A token stays cryptographically valid until it expires, so check the account on
+            // every request: blocked/deleted users are cut off immediately, and the role claim is
+            // replaced with the current DB role (a user who became a partner mid-session).
+            OnTokenValidated = async context =>
+            {
+                var userId = context.Principal.GetUserId();
+                if (userId is null)
+                {
+                    context.Fail("missing_sub");
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<PacaRentDbContext>();
+                var account = await db.Users.AsNoTracking()
+                    .Where(u => u.Id == userId)
+                    .Select(u => new { u.Status, u.Role })
+                    .FirstOrDefaultAsync(context.HttpContext.RequestAborted);
+                if (account is null || account.Status != UserStatus.Active)
+                {
+                    context.Fail("account_inactive");
+                    return;
+                }
+
+                if (context.Principal?.Identity is ClaimsIdentity identity)
+                {
+                    foreach (var claim in identity.FindAll(ClaimTypes.Role).ToList())
+                    {
+                        identity.RemoveClaim(claim);
+                    }
+
+                    identity.AddClaim(new Claim(ClaimTypes.Role, account.Role.ToString()));
+                }
+            },
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsJsonAsync(new ApiError("unauthorized", "Silakan login dulu."));
+            },
+            OnForbidden = async context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsJsonAsync(new ApiError("forbidden", "Kamu tidak punya akses ke fitur ini."));
+            },
         };
     });
 builder.Services.AddAuthorization();
 
+// Every limiter is partitioned per client IP — the old "auth" limiter was a single global
+// bucket, so one client could lock login out for everyone.
+static string ClientKey(HttpContext ctx) => ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
 builder.Services.AddRateLimiter(options =>
 {
-    options.AddFixedWindowLimiter("auth", opt =>
-    {
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.PermitLimit = 20;
-        opt.QueueLimit = 0;
-    });
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientKey(ctx), _ => new FixedWindowRateLimiterOptions
+        {
+            Window = TimeSpan.FromMinutes(1),
+            PermitLimit = 300,
+            QueueLimit = 0,
+        }));
+    options.AddPolicy(RateLimitPolicies.Auth, ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientKey(ctx), _ => new FixedWindowRateLimiterOptions
+        {
+            Window = TimeSpan.FromMinutes(1),
+            PermitLimit = 20,
+            QueueLimit = 0,
+        }));
+    options.AddPolicy(RateLimitPolicies.Otp, ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientKey(ctx), _ => new FixedWindowRateLimiterOptions
+        {
+            Window = TimeSpan.FromMinutes(1),
+            PermitLimit = 5,
+            QueueLimit = 0,
+        }));
+    options.AddPolicy(RateLimitPolicies.Write, ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientKey(ctx), _ => new FixedWindowRateLimiterOptions
+        {
+            Window = TimeSpan.FromMinutes(1),
+            PermitLimit = 60,
+            QueueLimit = 0,
+        }));
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, ct) =>
+    {
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString();
+        }
+
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new ApiError("rate_limited", "Terlalu banyak percobaan. Tunggu sebentar ya."), ct);
+    };
 });
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
@@ -135,23 +255,75 @@ builder.Services.AddCors(options =>
     // auth cookie cross-origin — only valid together with a specific origin
     // allowlist (never AllowAnyOrigin), which is already the case above.
     options.AddDefaultPolicy(policy =>
-        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials());
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials()
+            .WithExposedHeaders("X-Total-Count", "Retry-After", "Deprecation"));
 });
 
+// ── Pipeline ─────────────────────────────────────────────────────────────────
 var app = builder.Build();
+
+app.UseForwardedHeaders();
+
+// Unhandled exceptions → ApiError 500 (no stack traces to clients).
+app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
+{
+    var feature = context.Features.Get<IExceptionHandlerFeature>();
+    if (feature?.Error is not null)
+    {
+        context.RequestServices.GetRequiredService<ILogger<Program>>()
+            .LogError(feature.Error, "Unhandled exception on {Path}", context.Request.Path);
+    }
+
+    context.Response.StatusCode = feature?.Error is OperationCanceledException
+        ? 499
+        : StatusCodes.Status500InternalServerError;
+    await context.Response.WriteAsJsonAsync(new ApiError("internal_error", "Ada kendala di server. Coba lagi sebentar."));
+}));
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+else
+{
+    app.UseHsts();
+}
 
+// Versioning: canonical routes live under /api/v1. Unversioned /api/* (what the web app,
+// stored photo URLs and the DOKU webhook used before) is rewritten to v1 and marked deprecated.
+app.Use((context, next) =>
+{
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/api", out var rest) && !rest.StartsWithSegments("/v1"))
+    {
+        context.Items[ApiVersioning.OriginalPathKey] = path.Value;
+        context.Request.Path = ApiVersioning.Prefix + rest;
+        context.Response.Headers["Deprecation"] = "true";
+    }
+
+    return next();
+});
+
+app.Use((context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "no-referrer";
+    return next();
+});
+
+app.UseRouting();
 app.UseCors();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").DisableRateLimiting();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -174,3 +346,5 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+public partial class Program;

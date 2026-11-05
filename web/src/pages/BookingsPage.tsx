@@ -104,7 +104,11 @@ export default function BookingsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [paymentsEnabled, setPaymentsEnabled] = useState(false);
 
-  const load = () => api<Booking[]>('/api/bookings').then(setItems).catch(console.error);
+  // API returns both sides by default; this page shows one side based on the account role.
+  const load = () =>
+    api<Booking[]>(`/api/v1/bookings?role=${me?.role === 'Partner' ? 'partner' : 'customer'}`)
+      .then(setItems)
+      .catch(console.error);
 
   useEffect(() => {
     load();
@@ -112,7 +116,7 @@ export default function BookingsPage() {
       emergencyHelpUrl: string;
       emergencyHelpLabel: string;
       paymentsEnabled?: boolean;
-    }>('/api/config/public').then((cfg) => {
+    }>('/api/v1/config/public').then((cfg) => {
       setEmergency({
         emergencyHelpUrl: cfg.emergencyHelpUrl,
         emergencyHelpLabel: cfg.emergencyHelpLabel,
@@ -126,7 +130,7 @@ export default function BookingsPage() {
     const fromDoku = searchParams.get('from') === 'doku';
     const bookingId = searchParams.get('bookingId');
     if (!fromDoku || !bookingId) return;
-    api<{ status: string }>(`/api/payments/sync/${bookingId}`, { method: 'POST' })
+    api<{ status: string }>(`/api/v1/payments/sync/${bookingId}`, { method: 'POST' })
       .then(() => load())
       .finally(() => {
         const next = new URLSearchParams(searchParams);
@@ -142,7 +146,7 @@ export default function BookingsPage() {
     if (missing.length === 0) return;
     Promise.all(
       missing.map((id) =>
-        api<{ partner: { profile?: { fullName: string } } }>(`/api/partners/${id}`)
+        api<{ partner: { profile?: { fullName: string } } }>(`/api/v1/partners/${id}`)
           .then((res) => [id, res.partner.profile?.fullName ?? ''] as const)
           .catch(() => [id, ''] as const),
       ),
@@ -169,7 +173,7 @@ export default function BookingsPage() {
   };
 
   const act = async (id: string, action: string) => {
-    await api(`/api/bookings/${id}/${action}`, { method: 'POST' });
+    await api(`/api/v1/bookings/${id}/${action}`, { method: 'POST' });
     load();
   };
 
@@ -177,7 +181,7 @@ export default function BookingsPage() {
     const nextOpen = !chatOpen[bookingId];
     setChatOpen((prev) => ({ ...prev, [bookingId]: nextOpen }));
     if (nextOpen && !(bookingId in chatItems)) {
-      const messages = await api<ChatMessage[]>(`/api/bookings/${bookingId}/chat`);
+      const messages = await api<ChatMessage[]>(`/api/v1/bookings/${bookingId}/chat`);
       setChatItems((prev) => ({ ...prev, [bookingId]: messages }));
     }
   };
@@ -187,7 +191,7 @@ export default function BookingsPage() {
     if (!bookingId || !items.some((booking) => booking.id === bookingId)) return;
     setChatOpen((prev) => ({ ...prev, [bookingId]: true }));
     if (!(bookingId in chatItems)) {
-      api<ChatMessage[]>(`/api/bookings/${bookingId}/chat`)
+      api<ChatMessage[]>(`/api/v1/bookings/${bookingId}/chat`)
         .then((messages) => setChatItems((prev) => ({ ...prev, [bookingId]: messages })))
         .catch(console.error);
     }
@@ -206,7 +210,7 @@ export default function BookingsPage() {
     const syncOpenChats = async () => {
       const results = await Promise.allSettled(
         openBookingIds.map(async (bookingId) => {
-          const messages = await api<ChatMessage[]>(`/api/bookings/${bookingId}/chat`);
+          const messages = await api<ChatMessage[]>(`/api/v1/bookings/${bookingId}/chat`);
           return [bookingId, messages] as const;
         }),
       );
@@ -232,7 +236,7 @@ export default function BookingsPage() {
     if (!text || chatSending[bookingId]) return;
     setChatSending((prev) => ({ ...prev, [bookingId]: true }));
     try {
-      const message = await api<ChatMessage>(`/api/bookings/${bookingId}/chat`, {
+      const message = await api<ChatMessage>(`/api/v1/bookings/${bookingId}/chat`, {
         method: 'POST',
         body: JSON.stringify({ text }),
       });
@@ -246,7 +250,7 @@ export default function BookingsPage() {
   };
 
   const submitReview = async () => {
-    await api('/api/reviews', {
+    await api('/api/v1/reviews', {
       method: 'POST',
       body: JSON.stringify({
         bookingId: review.bookingId,
@@ -262,7 +266,7 @@ export default function BookingsPage() {
   const report = async (targetId: string) => {
     const description = prompt('Ceritain masalahnya:');
     if (!description) return;
-    await api('/api/reports', {
+    await api('/api/v1/reports', {
       method: 'POST',
       body: JSON.stringify({
         targetType: 'User',

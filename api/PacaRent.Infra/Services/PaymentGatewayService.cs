@@ -25,6 +25,8 @@ public interface IPaymentGatewayService
 
     string? ParseBookingIdFromNotification(string payload);
     string? ParseTransactionStatusFromNotification(string payload);
+    /// <summary>order.amount dari notifikasi DOKU (IDR), null kalau tidak ada.</summary>
+    long? ParseAmountFromNotification(string payload);
 
     Task<string?> QueryOrderStatusAsync(string invoiceNumber, CancellationToken ct = default);
 }
@@ -122,6 +124,31 @@ public class DokuPaymentGatewayService(
             if (doc.RootElement.TryGetProperty("status", out var legacy))
             {
                 return legacy.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+            // ignore
+        }
+
+        return null;
+    }
+
+    public long? ParseAmountFromNotification(string payload)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(payload);
+            if (doc.RootElement.TryGetProperty("order", out var order) &&
+                order.TryGetProperty("amount", out var amount))
+            {
+                return amount.ValueKind switch
+                {
+                    JsonValueKind.Number when amount.TryGetDecimal(out var n) => (long)decimal.Truncate(n),
+                    JsonValueKind.String when decimal.TryParse(amount.GetString(), System.Globalization.NumberStyles.Number,
+                        System.Globalization.CultureInfo.InvariantCulture, out var n) => (long)decimal.Truncate(n),
+                    _ => null,
+                };
             }
         }
         catch (JsonException)

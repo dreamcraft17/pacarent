@@ -13,7 +13,7 @@ export default function PartnerApplyPage() {
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
-    api<{ id: number; name: string }[]>('/api/categories').then(setCategories);
+    api<{ id: number; name: string }[]>('/api/v1/categories').then(setCategories);
   }, []);
 
   const toggle = (id: number) => {
@@ -46,14 +46,10 @@ export default function PartnerApplyPage() {
     selected.forEach((id) => fd.append('categoryIds', String(id)));
     selectedServices.forEach((service) => fd.append('services', service));
     fd.append('serviceDescription', serviceNote.trim());
-    const token = localStorage.getItem('pacarent_access');
-    const res = await fetch('/api/partners/apply', {
-      method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      body: fd,
-    });
-    if (!res.ok) {
-      setMsg('Nggak bisa dikirim. Coba lagi ya.');
+    try {
+      await api('/api/v1/partners/apply', { method: 'POST', body: fd });
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : 'Nggak bisa dikirim. Coba lagi ya.');
       return;
     }
     setMsg(productCopy.companionApply.success);

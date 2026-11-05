@@ -15,7 +15,7 @@ export default function PartnerDetailPage() {
 
   useEffect(() => {
     if (!id) return;
-    api(`/api/partners/${id}`).then(setData).catch(console.error);
+    api(`/api/v1/partners/${id}`).then(setData).catch(console.error);
   }, [id]);
 
   const startChat = async (e: FormEvent) => {
@@ -25,7 +25,7 @@ export default function PartnerDetailPage() {
       return;
     }
     try {
-      const conversation = await api<{ id: string }>('/api/conversations', {
+      const conversation = await api<{ id: string }>('/api/v1/conversations', {
         method: 'POST',
         body: JSON.stringify({ partnerId: id, openingMessage: openingMessage.trim() || null }),
       });

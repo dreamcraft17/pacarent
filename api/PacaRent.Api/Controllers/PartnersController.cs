@@ -5,40 +5,46 @@ using PacaRent.Api.Extensions;
 using PacaRent.Api.Models;
 using PacaRent.Core.Entities;
 using PacaRent.Core.Enums;
-using PacaRent.Core.Rules;
 using PacaRent.Infra.Data;
 using PacaRent.Infra.Services;
-using System.Text.Json;
 
 namespace PacaRent.Api.Controllers;
 
-[ApiController]
-[Route("api/partners")]
+[Route("api/v1/partners")]
 public class PartnersController(
     PacaRentDbContext db,
     IDocumentStorageService documents,
     INotificationService notify,
-    IAuditService audit) : ControllerBase
+    IAuditService audit) : ApiControllerBase
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private const long MaxDocumentBytes = 5 * 1024 * 1024;
+    private const int MaxServices = 20;
+    private const int MaxServiceLength = 60;
 
+    private static readonly HashSet<string> AllowedDocumentTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "image/jpeg", "image/png", "image/webp", "application/pdf",
+    };
+
+    /// <summary>Approved, active partners. Boosted partners first, then newest. Paged via
+    /// <c>limit</c>/<c>offset</c>; total in <c>X-Total-Count</c>.</summary>
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> Search(
         [FromQuery] int? category,
         [FromQuery] string? city,
         [FromQuery] string? gender,
-        [FromQuery] DateTime? date,
-        [FromQuery] decimal? minPrice,
-        [FromQuery] decimal? maxPrice,
+        [FromQuery] int? limit,
+        [FromQuery] int? offset,
         CancellationToken ct)
     {
+        var (take, skip) = Page(limit, offset);
+        var now = DateTime.UtcNow;
+
         var query = db.Users.AsNoTracking()
             .Where(u => u.Role == UserRole.Partner && u.Status == UserStatus.Active)
-            .Where(u => u.PartnerProfile!.VerificationStatus == VerificationStatus.Approved)
-            .Include(u => u.Profile)
-            .Include(u => u.PartnerProfile)!.ThenInclude(p => p!.PartnerCategories).ThenInclude(pc => pc.Category)
-            .AsQueryable();
+            .Where(u => u.Profile != null && u.PartnerProfile != null)
+            .Where(u => u.PartnerProfile!.VerificationStatus == VerificationStatus.Approved);
 
         if (category is not null)
         {
@@ -48,17 +54,31 @@ public class PartnersController(
         if (!string.IsNullOrWhiteSpace(city))
         {
             var c = city.Trim().ToLowerInvariant();
-            query = query.Where(u =>
-                u.Profile!.City.ToLower().Contains(c)
-                || c.Contains(u.Profile!.City.ToLower()));
+            query = query.Where(u => u.Profile!.City.ToLower().Contains(c));
         }
 
-        if (!string.IsNullOrWhiteSpace(gender) && Enum.TryParse<Gender>(gender, true, out var parsedGender))
+        if (!string.IsNullOrWhiteSpace(gender))
         {
+            if (!Enum.TryParse<Gender>(gender, true, out var parsedGender))
+            {
+                return BadRequestError("invalid_gender", "Filter gender tidak dikenali.");
+            }
+
             query = query.Where(u => u.Profile!.Gender == parsedGender);
         }
 
-        var partners = await query.Take(100).ToListAsync(ct);
+        var total = await query.CountAsync(ct);
+
+        // Ordering happens in the database, before paging — previously boosted partners
+        // beyond the first 100 rows were never shown.
+        var partners = await query
+            .OrderByDescending(u => db.BoostActivations.Any(b => b.PartnerId == u.Id && b.ExpiresAt > now))
+            .ThenByDescending(u => u.CreatedAt)
+            .Skip(skip)
+            .Take(take)
+            .Include(u => u.Profile)
+            .Include(u => u.PartnerProfile)!.ThenInclude(p => p!.PartnerCategories).ThenInclude(pc => pc.Category)
+            .ToListAsync(ct);
         var partnerIds = partners.Select(p => p.Id).ToList();
 
         var ratings = await db.Reviews.AsNoTracking()
@@ -67,7 +87,6 @@ public class PartnersController(
             .Select(g => new { PartnerId = g.Key, Avg = g.Average(x => x.Rating), Count = g.Count() })
             .ToDictionaryAsync(x => x.PartnerId, ct);
 
-        var now = DateTime.UtcNow;
         var boostedIds = (await db.BoostActivations.AsNoTracking()
                 .Where(b => partnerIds.Contains(b.PartnerId) && b.ExpiresAt > now)
                 .Select(b => b.PartnerId)
@@ -87,24 +106,25 @@ public class PartnersController(
         var result = partners.Select(u =>
         {
             ratings.TryGetValue(u.Id, out var r);
-            return new
-            {
+            var profile = u.Profile!;
+            var partnerProfile = u.PartnerProfile!;
+            return new PartnerSummaryDto(
                 u.Id,
-                u.Profile!.FullName,
-                u.Profile.City,
-                u.Profile.PhotoUrl,
-                u.PartnerProfile.Bio,
-                Services = ReadServices(u.PartnerProfile.ServicesJson),
-                ServiceDescription = u.PartnerProfile.ServiceDescription,
-                Verified = u.PartnerProfile.VerificationStatus == VerificationStatus.Approved,
-                Categories = u.PartnerProfile.PartnerCategories.Select(c => c.Category.Name),
-                Rating = r?.Avg ?? 0,
-                ReviewCount = r?.Count ?? 0,
-                Boosted = boostedIds.Contains(u.Id),
-                PendampingPro = pendampingProIds.Contains(u.Id),
-            };
-        }).OrderByDescending(p => p.Boosted);
+                profile.FullName,
+                profile.City,
+                profile.PhotoUrl,
+                partnerProfile.Bio,
+                DtoMapper.ReadServices(partnerProfile.ServicesJson),
+                partnerProfile.ServiceDescription,
+                partnerProfile.VerificationStatus == VerificationStatus.Approved,
+                partnerProfile.PartnerCategories.Select(c => c.Category.Name).ToList(),
+                r?.Avg ?? 0,
+                r?.Count ?? 0,
+                boostedIds.Contains(u.Id),
+                pendampingProIds.Contains(u.Id));
+        }).ToList();
 
+        SetTotalCount(total);
         return Ok(result);
     }
 
@@ -115,13 +135,13 @@ public class PartnersController(
         var u = await db.Users.AsNoTracking()
             .Include(x => x.Profile)
             .Include(x => x.PartnerProfile)!.ThenInclude(p => p!.PartnerCategories).ThenInclude(pc => pc.Category)
-            .FirstOrDefaultAsync(x => x.Id == id && x.Role == UserRole.Partner, ct);
-        if (u?.PartnerProfile?.VerificationStatus != VerificationStatus.Approved)
+            .FirstOrDefaultAsync(x => x.Id == id && x.Role == UserRole.Partner && x.Status == UserStatus.Active, ct);
+        if (u?.Profile is null || u.PartnerProfile?.VerificationStatus != VerificationStatus.Approved)
         {
-            return NotFound();
+            return NotFoundError("partner_not_found", "Profil pendamping tidak ditemukan.");
         }
-        var partnerProfile = u.PartnerProfile!;
 
+        var partnerProfile = u.PartnerProfile;
         var reviews = await db.Reviews.AsNoTracking()
             .Where(r => r.TargetId == id)
             .OrderByDescending(r => r.CreatedAt)
@@ -135,83 +155,145 @@ public class PartnersController(
             && (s.Status == SubscriptionStatus.Active || s.Status == SubscriptionStatus.Cancelled)
             && s.CurrentPeriodEnd > now, ct);
 
-        var viewerId = HttpContext.GetUserId();
-        if (viewerId != id)
-        {
-            db.ProfileViews.Add(new ProfileView { Id = Guid.NewGuid(), PartnerId = id, ViewerId = viewerId });
-            await db.SaveChangesAsync(ct);
-        }
+        await RecordProfileViewAsync(id, now, ct);
 
-        return Ok(new
-        {
-            partner = new
-            {
+        var categoryOptions = partnerProfile.PartnerCategories
+            .Where(pc => pc.Category.IsActive)
+            .Select(pc => new CategoryDto(pc.CategoryId, pc.Category.Name))
+            .ToList();
+
+        return Ok(new PartnerDetailResponse(
+            new PartnerDetailDto(
                 u.Id,
-                Profile = u.Profile,
-                PartnerProfile = new
-                {
+                u.Profile.ToPublicDto(),
+                new PartnerPublicProfileDto(
                     partnerProfile.Bio,
-                    Services = ReadServices(partnerProfile.ServicesJson),
+                    DtoMapper.ReadServices(partnerProfile.ServicesJson),
                     partnerProfile.ServiceDescription,
                     partnerProfile.VerificationStatus,
-                    Categories = partnerProfile.PartnerCategories.Select(pc => pc.Category.Name)
-                }
-            },
-            reviews,
-            pendampingPro
-        });
+                    categoryOptions.Select(c => c.Name).ToList(),
+                    categoryOptions)),
+            reviews.Select(r => r.ToDto()).ToList(),
+            pendampingPro));
+    }
+
+    /// <summary>
+    /// Only logged-in viewers count, once per viewer per 24h. Anonymous GETs used to insert a row
+    /// every time, so PendampingPro "views" were trivially inflatable and the table unbounded.
+    /// </summary>
+    private async Task RecordProfileViewAsync(Guid partnerId, DateTime now, CancellationToken ct)
+    {
+        var viewerId = CurrentUserId;
+        if (viewerId is null || viewerId == partnerId) return;
+
+        var since = now.AddHours(-24);
+        var seen = await db.ProfileViews.AnyAsync(v => v.PartnerId == partnerId && v.ViewerId == viewerId && v.CreatedAt > since, ct);
+        if (seen) return;
+
+        db.ProfileViews.Add(new ProfileView { Id = Guid.NewGuid(), PartnerId = partnerId, ViewerId = viewerId, CreatedAt = now });
+        await db.SaveChangesAsync(ct);
     }
 
     [HttpPost("apply")]
     [Authorize]
+    [RequestSizeLimit(12 * 1024 * 1024)]
     public async Task<IActionResult> Apply([FromForm] PartnerApplyRequest req, CancellationToken ct)
     {
-        var userId = HttpContext.GetUserId();
-        if (userId is null) return Unauthorized();
+        var userId = CurrentUserId;
+        if (userId is null) return UnauthorizedError();
         var uid = userId.Value;
 
-        var user = await db.Users.Include(u => u.PartnerProfile).FirstOrDefaultAsync(u => u.Id == uid, ct);
-        if (user is null) return NotFound();
-
-        user.Role = UserRole.Partner;
-        user.PartnerProfile ??= new PartnerProfile { UserId = uid };
-        user.PartnerProfile.Bio = req.Bio.Trim();
+        // Validate everything before touching the tracked entity.
         var services = (req.Services ?? Array.Empty<string>())
             .Select(x => x?.Trim())
             .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => x!)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
         if (services.Length == 0)
         {
-            return BadRequest(new ApiError("services_required", "Tulis minimal satu layanan yang kamu sediakan."));
+            return BadRequestError("services_required", "Tulis minimal satu layanan yang kamu sediakan.");
         }
-        user.PartnerProfile.ServicesJson = JsonSerializer.Serialize(services, JsonOptions);
-        user.PartnerProfile.ServiceDescription = (req.ServiceDescription ?? "").Trim();
-        if (string.IsNullOrWhiteSpace(user.PartnerProfile.ServiceDescription))
+
+        if (services.Length > MaxServices || services.Any(s => s.Length > MaxServiceLength))
         {
-            return BadRequest(new ApiError("service_description_required", "Ceritakan layanan yang kamu sediakan."));
+            return BadRequestError("services_invalid", $"Maksimal {MaxServices} layanan, masing-masing {MaxServiceLength} karakter.");
         }
+
+        var serviceDescription = (req.ServiceDescription ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(serviceDescription))
+        {
+            return BadRequestError("service_description_required", "Ceritakan layanan yang kamu sediakan.");
+        }
+
+        var bio = (req.Bio ?? "").Trim();
+        if (bio.Length == 0)
+        {
+            return BadRequestError("bio_required", "Bio wajib diisi.");
+        }
+
+        var categoryIds = (req.CategoryIds ?? Array.Empty<int>()).Distinct().ToArray();
+        if (categoryIds.Length == 0)
+        {
+            return BadRequestError("categories_required", "Pilih minimal satu kategori.");
+        }
+
+        var validCategoryCount = await db.Categories.CountAsync(c => categoryIds.Contains(c.Id) && c.IsActive, ct);
+        if (validCategoryCount != categoryIds.Length)
+        {
+            return BadRequestError("categories_invalid", "Ada kategori yang tidak dikenali.");
+        }
+
+        foreach (var file in new[] { req.Ktp, req.Selfie })
+        {
+            if (file is null) continue;
+            if (file.Length == 0 || file.Length > MaxDocumentBytes)
+            {
+                return BadRequestError("invalid_file", "Dokumen maks 5MB.");
+            }
+
+            if (!AllowedDocumentTypes.Contains(file.ContentType))
+            {
+                return BadRequestError("invalid_file_type", "Dokumen harus JPEG, PNG, WebP, atau PDF.");
+            }
+        }
+
+        var user = await db.Users.Include(u => u.PartnerProfile).FirstOrDefaultAsync(u => u.Id == uid, ct);
+        if (user is null) return NotFoundError("user_not_found", "Akun tidak ditemukan.");
+        if (user.Role == UserRole.Admin)
+        {
+            return ConflictError("admin_cannot_be_partner", "Akun admin tidak bisa jadi pendamping.");
+        }
+
+        // The role claim in the current JWT is refreshed per request from the DB
+        // (see OnTokenValidated in Program.cs), so no re-login is needed.
+        user.Role = UserRole.Partner;
+        user.PartnerProfile ??= new PartnerProfile { UserId = uid };
+        user.PartnerProfile.Bio = bio;
+        user.PartnerProfile.ServicesJson = DtoMapper.WriteServices(services);
+        user.PartnerProfile.ServiceDescription = serviceDescription;
         // Harga tidak ditentukan di profil. Customer dan pendamping menyepakati detail
-        // secara langsung melalui chat pada booking.
-        // Documents remain accepted for future verification, but are optional during MVP onboarding.
+        // lewat chat; pendamping mengisi nominal saat menerima booking.
         if (req.Ktp is not null)
         {
-            user.PartnerProfile.KtpFileRef = await documents.SaveEncryptedAsync(
-                req.Ktp.OpenReadStream(), req.Ktp.FileName, ct);
+            await using var ktp = req.Ktp.OpenReadStream();
+            user.PartnerProfile.KtpFileRef = await documents.SaveEncryptedAsync(ktp, req.Ktp.FileName, ct);
         }
 
         if (req.Selfie is not null)
         {
-            user.PartnerProfile.SelfieFileRef = await documents.SaveEncryptedAsync(
-                req.Selfie.OpenReadStream(), req.Selfie.FileName, ct);
+            await using var selfie = req.Selfie.OpenReadStream();
+            user.PartnerProfile.SelfieFileRef = await documents.SaveEncryptedAsync(selfie, req.Selfie.FileName, ct);
         }
-        // MVP onboarding is immediate; verification badges/documents can be added later.
+
+        // Product decision (MVP): onboarding is immediate; admin can still reject later.
         user.PartnerProfile.VerificationStatus = VerificationStatus.Approved;
+        user.PartnerProfile.VerifiedAt ??= DateTime.UtcNow;
         user.PartnerProfile.RejectionReason = null;
 
         var existing = await db.PartnerCategories.Where(pc => pc.PartnerId == uid).ToListAsync(ct);
         db.PartnerCategories.RemoveRange(existing);
-        foreach (var catId in req.CategoryIds.Distinct())
+        foreach (var catId in categoryIds)
         {
             db.PartnerCategories.Add(new PartnerCategory { PartnerId = uid, CategoryId = catId });
         }
@@ -220,12 +302,5 @@ public class PartnersController(
         await notify.NotifyAsync(uid, NotificationType.System, "Profil pendamping aktif", "Profil kamu sudah aktif dan bisa menerima chat.", ct);
         await audit.LogAsync(uid, "partner_apply", "partner_profile", uid.ToString(), null, ct);
         return Ok(new { status = "active" });
-    }
-
-    private static IReadOnlyList<string> ReadServices(string? raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw)) return Array.Empty<string>();
-        try { return JsonSerializer.Deserialize<string[]>(raw, JsonOptions) ?? []; }
-        catch (JsonException) { return Array.Empty<string>(); }
     }
 }

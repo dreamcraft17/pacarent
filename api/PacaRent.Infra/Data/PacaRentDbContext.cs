@@ -12,6 +12,7 @@ public class PacaRentDbContext(DbContextOptions<PacaRentDbContext> options) : Db
     public DbSet<PartnerCategory> PartnerCategories => Set<PartnerCategory>();
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
+    public DbSet<Message> Messages => Set<Message>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Report> Reports => Set<Report>();
@@ -68,6 +69,30 @@ public class PacaRentDbContext(DbContextOptions<PacaRentDbContext> options) : Db
             e.HasIndex(x => new { x.UserId, x.PartnerId }).IsUnique();
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Partner).WithMany().HasForeignKey(x => x.PartnerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Message>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.ToTable(t => t.HasCheckConstraint("CK_Messages_ExactlyOneParent", "(\"BookingId\" IS NULL) <> (\"ConversationId\" IS NULL)"));
+            e.Property(x => x.Text).HasMaxLength(2000);
+            e.HasOne(x => x.Booking).WithMany().HasForeignKey(x => x.BookingId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Conversation).WithMany().HasForeignKey(x => x.ConversationId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Sender).WithMany().HasForeignKey(x => x.SenderId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.BookingId, x.SentAt });
+            e.HasIndex(x => new { x.ConversationId, x.SentAt });
+            e.HasIndex(x => x.SenderId);
+        });
+
+        modelBuilder.Entity<OtpChallenge>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.Destination, x.CreatedAt });
+        });
+
+        modelBuilder.Entity<RefreshToken>(e =>
+        {
+            e.HasIndex(x => x.TokenHash).IsUnique();
         });
 
         modelBuilder.Entity<Payment>(e =>

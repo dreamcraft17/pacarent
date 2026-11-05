@@ -24,6 +24,7 @@ public static class DemoDataSeeder
             Role = UserRole.Partner,
             TermsAccepted = true,
             TermsAcceptedAt = DateTime.UtcNow,
+            ContactVerifiedAt = DateTime.UtcNow,
             Profile = new UserProfile
             {
                 UserId = id,

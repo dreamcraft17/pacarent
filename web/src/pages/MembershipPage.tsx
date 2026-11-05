@@ -35,12 +35,12 @@ export default function MembershipPage() {
   const [boostMsg, setBoostMsg] = useState('');
 
   const loadMe = useCallback(() => {
-    api<Me>('/api/subscriptions/me').then(setMe).catch(console.error);
+    api<Me>('/api/v1/subscriptions/me').then(setMe).catch(console.error);
   }, []);
 
   useEffect(() => {
-    api<Plan[]>('/api/subscriptions/plans').then(setPlans).catch(console.error);
-    api<{ membershipUseMock?: boolean }>('/api/config/public').then((cfg) =>
+    api<Plan[]>('/api/v1/subscriptions/plans').then(setPlans).catch(console.error);
+    api<{ membershipUseMock?: boolean }>('/api/v1/config/public').then((cfg) =>
       setUseMock(cfg.membershipUseMock !== false),
     );
     loadMe();
@@ -48,7 +48,7 @@ export default function MembershipPage() {
 
   useEffect(() => {
     if (me?.tier === 'PendampingPro') {
-      api<{ profileViewCount: number; bookingCount: number }>('/api/subscriptions/stats')
+      api<{ profileViewCount: number; bookingCount: number }>('/api/v1/subscriptions/stats')
         .then(setStats)
         .catch(() => setStats(null));
     } else {
@@ -60,12 +60,12 @@ export default function MembershipPage() {
     setMsg('');
     setBusyTier(tier);
     try {
-      const checkout = await api<{ subscriptionId: string; useMock: boolean }>('/api/subscriptions/checkout', {
+      const checkout = await api<{ subscriptionId: string; useMock: boolean }>('/api/v1/subscriptions/checkout', {
         method: 'POST',
         body: JSON.stringify({ tier }),
       });
       if (checkout.useMock) {
-        await api(`/api/subscriptions/mock/complete/${checkout.subscriptionId}`, { method: 'POST' });
+        await api(`/api/v1/subscriptions/mock/complete/${checkout.subscriptionId}`, { method: 'POST' });
         setMsg(productCopy.membership.subscribed);
         loadMe();
       }
@@ -79,7 +79,7 @@ export default function MembershipPage() {
   const cancel = async () => {
     setMsg('');
     try {
-      await api('/api/subscriptions/cancel', { method: 'POST' });
+      await api('/api/v1/subscriptions/cancel', { method: 'POST' });
       setMsg(productCopy.membership.cancelled);
       loadMe();
     } catch (err) {
@@ -90,7 +90,7 @@ export default function MembershipPage() {
   const activateBoost = async () => {
     setBoostMsg('');
     try {
-      const res = await api<{ expiresAt: string }>('/api/subscriptions/boost', { method: 'POST' });
+      const res = await api<{ expiresAt: string }>('/api/v1/subscriptions/boost', { method: 'POST' });
       setBoostMsg(productCopy.membership.boostSection.active(new Date(res.expiresAt).toLocaleString('id-ID')));
       loadMe();
     } catch (err) {

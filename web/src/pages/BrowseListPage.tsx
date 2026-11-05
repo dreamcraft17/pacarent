@@ -40,7 +40,7 @@ export default function BrowseListPage() {
   }, []);
 
   useEffect(() => {
-    api<Category[]>('/api/categories').then(setCategories).catch(console.error);
+    api<Category[]>('/api/v1/categories').then(setCategories).catch(console.error);
   }, []);
 
   const load = useCallback(() => {
@@ -50,7 +50,7 @@ export default function BrowseListPage() {
     if (category) q.set('category', category);
     if (city) q.set('city', city);
     if (gender) q.set('gender', gender);
-    api<Partner[]>(`/api/partners?${q}`)
+    api<Partner[]>(`/api/v1/partners?${q}`)
       .then(setPartners)
       .catch(() => {
         setLoadError(true);
