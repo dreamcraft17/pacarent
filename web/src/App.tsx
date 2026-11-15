@@ -27,11 +27,6 @@ function Shell() {
       <header className={`v3-topbar${isAdminRoute ? ' v3-topbar--admin' : ''}`}>
         <Link to="/" className="v3-brand">
           <img className="v3-brand-logo" src="/pacarent-logo.png" alt="PacaRent" width={866} height={288} />
-          {isLanding && (
-            <span className="v3-brand-copy">
-              <small>rental pacar</small>
-            </span>
-          )}
         </Link>
         <div className="v3-topbar-actions">
           {isAdminRoute ? (
