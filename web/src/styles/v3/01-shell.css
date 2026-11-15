@@ -77,10 +77,17 @@ h4,
 
 .v3-brand-logo {
   display: block;
-  height: 2.75rem;
+  height: 4rem;
   width: auto;
-  /* PNG punya padding putih bawaan; tarik sedikit biar sejajar topbar */
-  margin: -0.35rem -0.4rem;
+  /* PNG punya padding transparan bawaan; tarik biar tinggi topbar nggak ikut melar */
+  margin: -0.75rem -0.6rem;
+}
+
+@media (max-width: 640px) {
+  .v3-brand-logo {
+    height: 3.25rem;
+    margin: -0.6rem -0.5rem;
+  }
 }
 
 .v3-brand-copy {
