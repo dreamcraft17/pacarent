@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PacaRent.Api.Extensions;
 using PacaRent.Api.Models;
@@ -17,6 +18,7 @@ public class ProfileController(PacaRentDbContext db, IAuditService audit, IWebHo
     private const long MaxPhotoBytes = 5 * 1024 * 1024;
 
     [HttpPut]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Update([FromBody] UpdateProfileRequest req, CancellationToken ct)
     {
         var userId = CurrentUserId;
@@ -46,6 +48,7 @@ public class ProfileController(PacaRentDbContext db, IAuditService audit, IWebHo
     }
 
     [HttpPost("photo")]
+    [EnableRateLimiting(RateLimitPolicies.Upload)]
     [RequestSizeLimit(MaxPhotoBytes + 64 * 1024)]
     public async Task<IActionResult> UploadPhoto(IFormFile file, CancellationToken ct)
     {
@@ -95,6 +98,7 @@ public class ProfileController(PacaRentDbContext db, IAuditService audit, IWebHo
 
     /// <summary>Personal data export (UU PDP). No password hash, no document refs.</summary>
     [HttpGet("export")]
+    [EnableRateLimiting(RateLimitPolicies.Sensitive)]
     public async Task<IActionResult> ExportData(CancellationToken ct)
     {
         var userId = CurrentUserId;
@@ -137,6 +141,7 @@ public class ProfileController(PacaRentDbContext db, IAuditService audit, IWebHo
     /// open bookings are closed (held payments refunded).
     /// </summary>
     [HttpDelete]
+    [EnableRateLimiting(RateLimitPolicies.Sensitive)]
     public async Task<IActionResult> RequestDeletion(CancellationToken ct)
     {
         var userId = CurrentUserId;

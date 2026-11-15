@@ -84,6 +84,7 @@ public class BookingsController(
     }
 
     [HttpPost]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Create([FromBody] CreateBookingRequest req, CancellationToken ct)
     {
         var userId = CurrentUserId;
@@ -228,6 +229,7 @@ public class BookingsController(
 
     /// <summary>Partner accepts. Optional body <c>{ totalAmount }</c> = agreed price (IDR).</summary>
     [HttpPost("{id:guid}/accept")]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Accept(
         Guid id,
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] AcceptBookingRequest? req,
@@ -266,6 +268,7 @@ public class BookingsController(
     }
 
     [HttpPost("{id:guid}/reject")]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Reject(Guid id, CancellationToken ct)
     {
         var userId = CurrentUserId;
@@ -286,6 +289,7 @@ public class BookingsController(
     }
 
     [HttpPost("{id:guid}/complete")]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Complete(Guid id, CancellationToken ct)
     {
         var userId = CurrentUserId;
@@ -325,6 +329,7 @@ public class BookingsController(
     }
 
     [HttpPost("{id:guid}/cancel")]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken ct)
     {
         var userId = CurrentUserId;

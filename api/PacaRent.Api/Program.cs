@@ -200,40 +200,38 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
-// Every limiter is partitioned per client IP — the old "auth" limiter was a single global
-// bucket, so one client could lock login out for everyone.
-static string ClientKey(HttpContext ctx) => ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+// Partition keys. Anonymous traffic (login, OTP, public browse) is keyed by client IP. Logged-in
+// traffic is keyed by user id instead: Indonesian mobile carriers put many subscribers behind one
+// CGNAT IP, so an IP-only bucket lets one heavy user throttle strangers on the same carrier.
+static string IpKey(HttpContext ctx) => "ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown");
+static string UserOrIpKey(HttpContext ctx) =>
+    ctx.GetUserId() is { } userId ? "user:" + userId.ToString("N") : IpKey(ctx);
+
+static RateLimitPartition<string> FixedWindow(string key, int permits, TimeSpan window) =>
+    RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+    {
+        Window = window,
+        PermitLimit = permits,
+        QueueLimit = 0,
+    });
 
 builder.Services.AddRateLimiter(options =>
 {
+    var minute = TimeSpan.FromMinutes(1);
+
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-        RateLimitPartition.GetFixedWindowLimiter(ClientKey(ctx), _ => new FixedWindowRateLimiterOptions
-        {
-            Window = TimeSpan.FromMinutes(1),
-            PermitLimit = 300,
-            QueueLimit = 0,
-        }));
-    options.AddPolicy(RateLimitPolicies.Auth, ctx =>
-        RateLimitPartition.GetFixedWindowLimiter(ClientKey(ctx), _ => new FixedWindowRateLimiterOptions
-        {
-            Window = TimeSpan.FromMinutes(1),
-            PermitLimit = 20,
-            QueueLimit = 0,
-        }));
-    options.AddPolicy(RateLimitPolicies.Otp, ctx =>
-        RateLimitPartition.GetFixedWindowLimiter(ClientKey(ctx), _ => new FixedWindowRateLimiterOptions
-        {
-            Window = TimeSpan.FromMinutes(1),
-            PermitLimit = 5,
-            QueueLimit = 0,
-        }));
-    options.AddPolicy(RateLimitPolicies.Write, ctx =>
-        RateLimitPartition.GetFixedWindowLimiter(ClientKey(ctx), _ => new FixedWindowRateLimiterOptions
-        {
-            Window = TimeSpan.FromMinutes(1),
-            PermitLimit = 60,
-            QueueLimit = 0,
-        }));
+        FixedWindow(UserOrIpKey(ctx), 300, minute));
+
+    // Anonymous / pre-login: always per IP (there is no user yet).
+    options.AddPolicy(RateLimitPolicies.Auth, ctx => FixedWindow(IpKey(ctx), 20, minute));
+    options.AddPolicy(RateLimitPolicies.Otp, ctx => FixedWindow(IpKey(ctx), 5, minute));
+    options.AddPolicy(RateLimitPolicies.Search, ctx => FixedWindow(UserOrIpKey(ctx), 120, minute));
+
+    // Logged-in actions: per user.
+    options.AddPolicy(RateLimitPolicies.Write, ctx => FixedWindow(UserOrIpKey(ctx), 60, minute));
+    options.AddPolicy(RateLimitPolicies.Payment, ctx => FixedWindow(UserOrIpKey(ctx), 10, minute));
+    options.AddPolicy(RateLimitPolicies.Upload, ctx => FixedWindow(UserOrIpKey(ctx), 10, TimeSpan.FromMinutes(10)));
+    options.AddPolicy(RateLimitPolicies.Sensitive, ctx => FixedWindow(UserOrIpKey(ctx), 5, TimeSpan.FromHours(1)));
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.OnRejected = async (context, ct) =>
     {

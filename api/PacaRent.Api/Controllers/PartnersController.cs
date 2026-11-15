@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PacaRent.Api.Extensions;
 using PacaRent.Api.Models;
@@ -29,6 +30,7 @@ public class PartnersController(
     /// <summary>Approved, active partners. Boosted partners first, then newest. Paged via
     /// <c>limit</c>/<c>offset</c>; total in <c>X-Total-Count</c>.</summary>
     [HttpGet]
+    [EnableRateLimiting(RateLimitPolicies.Search)]
     [AllowAnonymous]
     public async Task<IActionResult> Search(
         [FromQuery] int? category,
@@ -129,6 +131,7 @@ public class PartnersController(
     }
 
     [HttpGet("{id:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.Search)]
     [AllowAnonymous]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
     {
@@ -195,6 +198,7 @@ public class PartnersController(
     }
 
     [HttpPost("apply")]
+    [EnableRateLimiting(RateLimitPolicies.Upload)]
     [Authorize]
     [RequestSizeLimit(12 * 1024 * 1024)]
     public async Task<IActionResult> Apply([FromForm] PartnerApplyRequest req, CancellationToken ct)

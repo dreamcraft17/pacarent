@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using PacaRent.Api.Extensions;
@@ -24,6 +25,7 @@ public class PaymentsController(
     ILogger<PaymentsController> logger) : ApiControllerBase
 {
     [HttpPost("checkout/{bookingId:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.Payment)]
     [Authorize]
     public async Task<IActionResult> Checkout(Guid bookingId, CancellationToken ct)
     {
@@ -101,10 +103,12 @@ public class PaymentsController(
 
     /// <summary>DOKU Checkout notification (sama pola header dnPeople).</summary>
     [HttpPost("webhook/doku")]
+    [DisableRateLimiting]
     [AllowAnonymous]
     public Task<IActionResult> DokuWebhook(CancellationToken ct) => ProcessDokuWebhook(ct);
 
     [HttpPost("webhook")]
+    [DisableRateLimiting]
     [AllowAnonymous]
     [Obsolete("Use POST /api/v1/payments/webhook/doku with DOKU Signature headers.")]
     public Task<IActionResult> WebhookLegacy(CancellationToken ct) => ProcessDokuWebhook(ct);
@@ -157,6 +161,7 @@ public class PaymentsController(
 
     /// <summary>Sinkron status setelah redirect dari halaman DOKU (polling Check Status API).</summary>
     [HttpPost("sync/{bookingId:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.Payment)]
     [Authorize]
     public async Task<IActionResult> Sync(Guid bookingId, CancellationToken ct)
     {
@@ -180,6 +185,7 @@ public class PaymentsController(
     /// <summary>Simulate successful payment in sandbox (development only — the production
     /// startup guard refuses to boot with Doku:UseSandboxMock=true).</summary>
     [HttpPost("mock/complete/{bookingId:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.Payment)]
     [Authorize]
     public async Task<IActionResult> MockComplete(Guid bookingId, CancellationToken ct)
     {

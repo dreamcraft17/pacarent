@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using PacaRent.Api.Extensions;
@@ -81,6 +82,7 @@ public class SubscriptionsController(
     }
 
     [HttpPost("checkout")]
+    [EnableRateLimiting(RateLimitPolicies.Payment)]
     [Authorize]
     public async Task<IActionResult> Checkout([FromBody] SubscribeRequest req, CancellationToken ct)
     {
@@ -155,6 +157,7 @@ public class SubscriptionsController(
     /// <summary>Simulate successful subscription payment in sandbox (development only).
     /// Activating a plan supersedes any other plan the user currently has (upgrade/downgrade).</summary>
     [HttpPost("mock/complete/{subscriptionId:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.Payment)]
     [Authorize]
     public async Task<IActionResult> MockComplete(Guid subscriptionId, CancellationToken ct)
     {
@@ -199,6 +202,7 @@ public class SubscriptionsController(
     }
 
     [HttpPost("cancel")]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     [Authorize]
     public async Task<IActionResult> Cancel(CancellationToken ct)
     {
@@ -218,6 +222,7 @@ public class SubscriptionsController(
     }
 
     [HttpPost("boost")]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
     [Authorize]
     public async Task<IActionResult> Boost(CancellationToken ct)
     {
