@@ -75,6 +75,14 @@ h4,
   text-decoration: none;
 }
 
+.v3-brand-logo {
+  display: block;
+  height: 2.75rem;
+  width: auto;
+  /* PNG punya padding putih bawaan; tarik sedikit biar sejajar topbar */
+  margin: -0.35rem -0.4rem;
+}
+
 .v3-brand-copy {
   display: grid;
   gap: 0.05rem;
