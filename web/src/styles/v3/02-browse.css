@@ -1,7 +1,7 @@
 /* PacaRent browse — single-column marketplace (v3) */
 
 .browse-home {
-  width: min(1080px, 100%);
+  width: 100%;
   margin: 0 auto;
   padding-bottom: 0.5rem;
 }
@@ -306,7 +306,7 @@
 
 .browse-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 320px));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1.15rem;
 }
 
