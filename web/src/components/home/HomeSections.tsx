@@ -18,10 +18,10 @@ import {
 } from 'lucide-react';
 
 const STEPS: { icon: LucideIcon; art: string; title: string; sub: string }[] = [
-  { icon: Search, art: '/home/step-discover.webp', title: 'Discover', sub: 'Intip foto, bio, kota, sama vibe-nya dulu. Pilih yang bikin lo penasaran.' },
-  { icon: MessageCircle, art: '/home/step-chat.webp', title: 'Chat', sub: 'Kenalan lewat chat dulu. Santai aja, nggak ada paksaan.' },
-  { icon: CalendarCheck, art: '/home/step-arrange.webp', title: 'Atur kesepakatan', sub: 'Waktu, tempat, dan hal pribadi lainnya dibahas langsung sama-sama, antara lo berdua.' },
-  { icon: HandHeart, art: '/home/step-meet.webp', title: 'Ketemu', sub: 'Ketemu di tempat umum yang rame, abis itu bebas kasih ulasan.' },
+  { icon: Search, art: '/home/step-discover.webp', title: 'Discover', sub: 'Browse foto, bio, kota, dan aktivitas. Pilih companion yang cocok buat rencanamu.' },
+  { icon: MessageCircle, art: '/home/step-chat.webp', title: 'Chat', sub: 'Kenalan dulu lewat chat. Cek vibe, batasan, dan ketersediaan sebelum booking.' },
+  { icon: CalendarCheck, art: '/home/step-arrange.webp', title: 'Atur date', sub: 'Waktu, tempat, aktivitas, dan harga dibahas langsung antar kalian di chat. Platform tidak ikut urus tarif atau pembayaran.' },
+  { icon: HandHeart, art: '/home/step-meet.webp', title: 'Meet companion', sub: 'Ketemu di tempat umum yang rame. Setelahnya bisa kasih ulasan.' },
 ];
 
 export function HowItWorks() {
@@ -30,7 +30,10 @@ export function HowItWorks() {
       <div className="pr-wrap">
         <div className="pr-section-head">
           <h2 id="how-title">Kenalan dulu, atur belakangan</h2>
-          <p>4 langkah dari scroll-scroll sampai ketemu. PacaRent cuma jadi tempat kalian ketemu dan ngobrol.</p>
+          <p>
+            Discover → chat → atur date → ketemu. PacaRent hanya tempat kalian kenalan.
+            Soal harga dan bayar: diskusi antar pengguna di chat — platform tidak menentukan, tidak memegang uang, tidak ambil komisi.
+          </p>
         </div>
         <ol className="pr-steps">
           {STEPS.map(({ icon: Icon, art, title, sub }, i) => (
@@ -49,10 +52,10 @@ export function HowItWorks() {
 }
 
 const WHY: { art: string; title: string; sub: string }[] = [
-  { art: '/home/why-verified.webp', title: 'Badge Verified', sub: 'Badge ini cuma muncul buat profil yang udah lolos proses verifikasi. Yang belum, ya nggak dikasih badge.' },
-  { art: '/home/why-choice.webp', title: 'Bebas milih', sub: 'Lo yang nentuin mau ngobrol sama siapa, dan mau lanjut atau nggak. Nggak ada tekanan.' },
-  { art: '/home/why-friends.webp', title: 'Murni temenan', sub: 'Buat nemenin acara, makan, jalan, atau curhat. Bukan cari jodoh, dan layanan intim atau seksual dilarang.' },
-  { art: '/home/why-free.webp', title: 'Gratis selama Early Access', sub: 'Pakai PacaRent nggak dipungut biaya selama Early Access. Nanti ada membership opsional buat fitur ekstra.' },
+  { art: '/home/why-verified.webp', title: 'Verified Badge', sub: 'Badge hanya muncul pada profil yang sudah lolos proses verifikasi. Yang belum, tidak mendapat badge.' },
+  { art: '/home/why-choice.webp', title: 'Bebas Milih', sub: 'Kamu yang pilih companion, aktivitas, dan apakah lanjut booking. Tidak ada tekanan.' },
+  { art: '/home/why-friends.webp', title: 'Murni Temenan', sub: 'Untuk dinner, nonton, jalan, acara, atau ngobrol. Bukan app cari jodoh permanen. Layanan intim/seksual dilarang.' },
+  { art: '/home/why-free.webp', title: 'Gratis Early Access', sub: 'Pakai PacaRent tanpa biaya selama Early Access. Nanti ada membership opsional untuk fitur ekstra.' },
 ];
 
 export function WhyPacaRent() {
@@ -61,11 +64,11 @@ export function WhyPacaRent() {
       <div className="pr-wrap">
         <div className="pr-section-head">
           <h2 id="why-title">Kenapa PacaRent</h2>
-          <p>Tempat nemu teman buat nemenin momen lo, dengan aturan main yang jelas.</p>
+          <p>Platform companion booking dengan discovery yang jelas dan aturan main yang transparan.</p>
         </div>
         <ul className="pr-why">
           {WHY.map(({ art, title, sub }) => (
-            <li key={title}>
+            <li key={title} className="pr-why-card">
               <img className="pr-why-art" src={art} alt="" width={262} height={150} loading="lazy" decoding="async" />
               <h3>{title}</h3>
               <p>{sub}</p>
@@ -78,12 +81,12 @@ export function WhyPacaRent() {
 }
 
 const SAFETY = [
-  'Khusus 18+ ya.',
-  'Ketemuan di tempat umum yang rame, apalagi pas pertama kali.',
-  'Kabarin orang terdekat soal rencana lo, dan chat-nya tetap di PacaRent.',
-  'Kesepakatan antar pengguna itu urusan kalian berdua. PacaRent nggak menjamin hasilnya.',
-  'Ngerasa nggak nyaman? Cabut aja, terus laporin lewat chat.',
-  'Data profil itu tanggung jawab masing-masing, jadi isi yang jujur.',
+  { title: 'Komunitas 18+', body: 'Khusus dewasa. Bocil tidak diizinkan.' },
+  { title: 'Tempat umum', body: 'Ketemuan pertama di tempat rame — bukan tempat sepi.' },
+  { title: 'Harga di luar platform', body: 'Tarif & bayar hanya diskusi antar pengguna di chat. PacaRent tidak menentukan, tidak memegang uang, tidak ambil komisi.' },
+  { title: 'Bukan penjamin hasil', body: 'Isi kesepakatan urusan kalian berdua. PacaRent tidak menjamin outcome date.' },
+  { title: 'Lapor kalau tidak nyaman', body: 'Cabut, pindah ke tempat aman, lalu laporkan lewat chat.' },
+  { title: 'Profil jujur', body: 'Data profil tanggung jawab masing-masing — isi yang akurat.' },
 ];
 
 export function SafetySection() {
@@ -91,19 +94,26 @@ export function SafetySection() {
     <section className="pr-section pr-section--ink" id="keamanan" aria-labelledby="safety-title">
       <div className="pr-wrap pr-safety">
         <div className="pr-safety-copy">
-          <p className="pr-eyebrow pr-eyebrow--light">KEAMANAN &amp; KOMUNITAS</p>
+          <p className="pr-eyebrow pr-eyebrow--light">SAFETY &amp; TRUST</p>
           <h2 id="safety-title">Aman itu wajib, bukan bonus.</h2>
-          <p>Semua orang di PacaRent punya batas yang harus dihargain. Baca aturan mainnya dulu sebelum mulai.</p>
+          <p>
+            Keamanan komunitas, verifikasi profil, dan transparansi booking jadi fondasi PacaRent —
+            tanpa klaim sertifikasi yang belum ada.
+          </p>
           <div className="pr-safety-links">
-            <Link className="pr-btn pr-btn--light" to="/aturan">Aturan komunitas</Link>
+            <Link className="pr-btn pr-btn--light" to="/aturan">Community guidelines</Link>
             <Link className="pr-btn pr-btn--outline-light" to="/syarat">Syarat &amp; Ketentuan</Link>
           </div>
         </div>
         <img className="pr-safety-art" src="/home/safety-shield.webp" alt="" width={330} height={385} loading="lazy" />
         <ul className="pr-safety-list">
           {SAFETY.map((item) => (
-            <li key={item}>
-              <ShieldCheck size={18} aria-hidden /> <span>{item}</span>
+            <li key={item.title}>
+              <ShieldCheck size={18} aria-hidden />
+              <span>
+                <strong>{item.title}</strong>
+                <span className="pr-safety-body">{item.body}</span>
+              </span>
             </li>
           ))}
         </ul>
@@ -131,7 +141,7 @@ const FAQ = [
   {
     icon: Coins,
     q: 'Terus tarif dan bayarannya gimana?',
-    a: 'Itu urusan lo sama temannya, disepakati langsung lewat chat. PacaRent nggak nentuin tarif, nggak megang uang lo, dan nggak ngambil komisi.',
+    a: 'Harga dan cara bayar sepenuhnya diskusi antar pengguna lewat chat. PacaRent tidak menentukan tarif, tidak memegang uang, tidak memproses pembayaran date, dan tidak mengambil komisi. Platform cuma tempat kenalan — urusan uang di luar PacaRent.',
   },
   {
     icon: ShieldCheck,
@@ -191,8 +201,8 @@ export function BecomeTalent() {
         <div className="pr-cta-band">
           <img className="pr-cta-art" src="/home/cta-duo.webp" alt="" width={538} height={302} loading="lazy" />
           <div>
-            <h2 id="talent-title">Mau jadi yang nemenin?</h2>
-            <p>Daftar jadi talent, atur profil dan batasan lo sendiri, terus mulai dikenal deh.</p>
+            <h2 id="talent-title">Mau jadi companion?</h2>
+            <p>Daftar jadi talent, atur profil dan batasanmu, lalu mulai diterima booking untuk aktivitas sosial.</p>
           </div>
           <Link className="pr-btn pr-btn--light pr-btn--lg" to="/mitra/daftar">
             <Flag size={18} aria-hidden /> Jadi Talent

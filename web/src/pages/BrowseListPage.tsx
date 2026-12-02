@@ -10,6 +10,7 @@ import Hero from '../components/home/Hero';
 import SearchPanel, { type Filters } from '../components/home/SearchPanel';
 import CategoryCards from '../components/home/CategoryCards';
 import TalentCard, { type Partner } from '../components/home/TalentCard';
+import SampleDiscoveryGrid from '../components/home/SampleDiscoveryGrid';
 import { BecomeTalent, FaqSection, HowItWorks, SafetySection, WhyPacaRent } from '../components/home/HomeSections';
 
 type Category = { id: number; name: string };
@@ -99,11 +100,15 @@ export default function BrowseListPage() {
         onSelect={(id) => setFilters((f) => ({ ...f, category: id }))}
       />
 
-      <section className="pr-section pr-results" id="hasil" aria-labelledby="results-title">
+      <section className="pr-section pr-results pr-results--discovery" id="hasil" aria-labelledby="results-title">
         <div className="pr-wrap">
-          <div className="pr-section-head">
-            <h2 id="results-title">Find your date</h2>
-            <p>Kenalan sama mereka yang siap nemenin hari spesialmu.</p>
+          <div className="pr-section-head pr-section-head--discovery">
+            <p className="pr-eyebrow">DISCOVER COMPANIONS</p>
+            <h2 id="results-title">Find Your Date</h2>
+            <p>
+              Browse companion, cek profil, pilih aktivitas, lalu chat untuk atur date.
+              Harga dan pembayaran didiskusikan antar pengguna di chat — platform tidak menentukan tarif dan tidak memegang uang.
+            </p>
           </div>
 
           {loadError && (
@@ -116,7 +121,7 @@ export default function BrowseListPage() {
           )}
 
           {loading && (
-            <div className="pr-grid" aria-busy="true" aria-label="Lagi muat profil">
+            <div className="pr-grid pr-grid--discovery" aria-busy="true" aria-label="Lagi muat profil">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="pr-card pr-card--skeleton" />
               ))}
@@ -126,9 +131,9 @@ export default function BrowseListPage() {
           {!loading && !loadError && partners.length > 0 && (
             <>
               <p className="pr-result-count" aria-live="polite">
-                {partners.length} profil{hasFilter ? ' sesuai filter' : ''}
+                {partners.length} companion{hasFilter ? ' sesuai filter' : ''}
               </p>
-              <div className="pr-grid">
+              <div className="pr-grid pr-grid--discovery">
                 {partners.map((p) => (
                   <TalentCard key={p.id} p={p} />
                 ))}
@@ -141,16 +146,24 @@ export default function BrowseListPage() {
                   </Link>
                 )}
               </div>
+              <div className="pr-discovery-cta">
+                <a className="pr-btn pr-btn--ghost pr-btn--lg" href="#profil">
+                  Explore All Companions
+                </a>
+              </div>
             </>
           )}
 
           {!loading && !loadError && partners.length === 0 && !hasFilter && (
-            <LaunchEmptyState
-              id="browse-launch-title"
-              showUserRegister
-              secondaryHref="/syarat"
-              secondaryLabel={productCopy.launchEmpty.ctaTerms}
-            />
+            <>
+              <SampleDiscoveryGrid showRegisterCta={false} />
+              <LaunchEmptyState
+                id="browse-launch-title"
+                showUserRegister
+                secondaryHref="/syarat"
+                secondaryLabel={productCopy.launchEmpty.ctaTerms}
+              />
+            </>
           )}
 
           {!loading && !loadError && partners.length === 0 && hasFilter && (

@@ -70,7 +70,7 @@ export default function SearchPanel({ filters, categoryOptions, cityOptions, gen
   );
 
   return (
-    <section className="pr-search" id="profil" aria-label="Cari teman">
+    <section className="pr-search" id="profil" aria-label="Cari companion">
       <form
         className="pr-search-bar"
         onSubmit={(e) => {
@@ -80,7 +80,7 @@ export default function SearchPanel({ filters, categoryOptions, cityOptions, gen
       >
         <div className="pr-search-fields">{fields}</div>
         <button type="submit" className="pr-btn pr-btn--primary pr-search-go">
-          <Search size={18} aria-hidden /> Cari Temen
+          <Search size={18} aria-hidden /> Cari Teman Kencan
         </button>
       </form>
 
@@ -113,7 +113,7 @@ export default function SearchPanel({ filters, categoryOptions, cityOptions, gen
         <div className="pr-sheet-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setSheetOpen(false)}>
           <div className="pr-sheet" role="dialog" aria-modal="true" aria-labelledby="pr-sheet-title">
             <div className="pr-sheet-head">
-              <h2 id="pr-sheet-title">Cari teman</h2>
+              <h2 id="pr-sheet-title">Cari companion</h2>
               <button ref={closeRef} type="button" className="pr-icon-btn" onClick={() => setSheetOpen(false)} aria-label="Tutup">
                 <X size={20} aria-hidden />
               </button>
@@ -131,7 +131,7 @@ export default function SearchPanel({ filters, categoryOptions, cityOptions, gen
                 Reset
               </button>
               <button type="button" className="pr-btn pr-btn--primary" onClick={submit}>
-                <Search size={18} aria-hidden /> Cari Temen
+                <Search size={18} aria-hidden /> Cari Teman Kencan
               </button>
             </div>
           </div>

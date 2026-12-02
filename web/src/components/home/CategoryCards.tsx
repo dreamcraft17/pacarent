@@ -42,8 +42,8 @@ export default function CategoryCards({ categories, selected, onSelect }: Props)
     <section className="pr-section" aria-labelledby="kategori-title">
       <div className="pr-wrap">
         <div className="pr-section-head">
-          <h2 id="kategori-title">Lagi butuh ditemenin buat apa?</h2>
-          <p>Pilih momennya, kami tampilkan yang siap nemenin.</p>
+          <h2 id="kategori-title">Mau ditemenin buat apa?</h2>
+          <p>Dinner, nonton, jalan-jalan, acara, atau ngobrol — pilih aktivitasnya dulu.</p>
         </div>
         <ul className="pr-cats">
           {CARDS.map((card) => {

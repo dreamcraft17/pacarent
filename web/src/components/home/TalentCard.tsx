@@ -76,6 +76,7 @@ export default function TalentCard({ p }: { p: Partner }) {
           </span>
           <span className="pr-card-cta">{productCopy.discover.ctaProfile}</span>
         </div>
+        <span className="pr-card-book">Chat &amp; atur date</span>
       </div>
     </Link>
   );
