@@ -1,37 +1,42 @@
 # PacaRent — Product Marketing Context
 
 > **Author:** Dozer  
-> **Date:** 2026-10-17
+> **Date:** 2026-12-02
 
-## Customer language (verbatim / target)
+## Positioning
 
-- "Minus one / plus one error 404"
-- "Kondangan tp gapunya pacar"
-- "Bukan swipe — langsung booking"
-- "Vibes cocok" (bukan "mitra" / "layanan")
+PacaRent adalah **companion discovery** untuk orang dewasa: temukan companion untuk aktivitas sehari-hari (ngopi, nonton, jalan, acara, ngobrol). Kenalan dulu, atur aktivitas bareng kalau sama-sama nyaman.
 
-## Words to use
+**Bukan:** escort, marketplace sewa manusia, dating app cari jodoh permanen, platform yang menentukan tarif companion, escrow, atau komisi dari pertemuan.
 
-- kamu, yuk, gak/gak perlu, langsung, verified, jadwal, tempat public
-- Aku tertarik · booking, Daftar — kabarin aku
+## Customer language
+
+- Temukan companion
+- Kenalan dulu
+- Atur aktivitas bersama
+- Temukan teman untuk momenmu
+- Gratis selama Early Access
+- Jadi companion
 
 ## Words to avoid
 
-- mitra (UI), seamless, inovatif, optimal
-- janji jodoh / match / swipe romantis
-- copy korporat: "pendamping terverifikasi dengan alur yang jelas" tanpa human touch
+- Sewa pacar sekarang / booking pacar / harga per jam / beli waktu
+- Companion termurah / dijamin dapat pasangan / dijamin jatuh cinta / dijamin aman
+- Mitra (di UI publik), seamless, inovatif, optimal
+- Escrow, komisi pertemuan, checkout companion
 
 ## Brand voice
 
-- Tone: **kakak/kakak digital** — Bumble warmth + Tinder pep-talk, TanTan simple
-- DO: second person, short lines, one reassurance per screen
-- DON'T: bullet korporat, terlalu banyak "→", shouting (!!!)
+- Santai, jelas, dewasa — bukan korporat, bukan slang berlebihan
+- Fokus kenyamanan, pilihan, consent, safety
 
-## Differentiation vs Tinder/Bumble/Tantan
+## Differentiation
 
-- **They:** mutual like → chat → date ambiguity  
-- **PacaRent:** tertarik → **tanggal & lokasi** → booking; bukan cari jodoh
+- **Dating apps:** mutual like → chat → ambiguitas romantis  
+- **PacaRent:** discover by activity → chat → make a plan (opsional) → meet di tempat umum
 
-## Implementation
+## Monetization (current)
 
-Single source: `web/src/copy/productCopy.ts`
+- Early Access: fitur inti gratis
+- Future: freemium platform (boost, filter lanjutan) — bukan tarif companion
+- Single source copy: `web/src/copy/productCopy.ts`

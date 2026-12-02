@@ -100,10 +100,20 @@ const ART: Record<string, ReactElement> = {
   ),
 };
 
+const ALIASES: Record<string, string> = {
+  Nonton: 'Movie Date',
+  'Teman Ngobrol': 'Curhat & Ngobrol',
+  Event: 'Teman Event',
+  Shopping: 'Jalan-jalan',
+  Gaming: 'Curhat & Ngobrol',
+  Traveling: 'Jalan-jalan',
+};
+
 export default function CategoryArt({ name }: { name: string }) {
+  const key = ART[name] ? name : ALIASES[name] ?? 'Lainnya';
   return (
     <svg className="pr-cat-art" viewBox="0 0 72 72" aria-hidden focusable="false">
-      {ART[name]}
+      {ART[key] ?? ART.Lainnya}
     </svg>
   );
 }

@@ -4,7 +4,7 @@ import HeroDiscoveryPreview from './HeroDiscoveryPreview';
 
 const TRUST = [
   { icon: ShieldCheck, label: 'Khusus 18+' },
-  { icon: UserCheck, label: 'Badge Verified untuk profil yang lolos cek' },
+  { icon: UserCheck, label: 'Verified untuk yang lolos cek' },
   { icon: Users, label: 'Ketemuan di tempat umum' },
 ];
 
@@ -13,20 +13,21 @@ export default function Hero({ showRegister }: { showRegister: boolean }) {
     <section className="pr-hero" aria-labelledby="hero-title">
       <div className="pr-wrap pr-hero-grid">
         <div className="pr-hero-copy">
-          <p className="pr-eyebrow">COMPANION BOOKING</p>
-          <h1 id="hero-title">Males jalan sendirian? Cari teman kencanmu di PacaRent.</h1>
+          <p className="pr-eyebrow">EARLY ACCESS • COMPANION DISCOVERY</p>
+          <h1 id="hero-title">Momen sederhana, lebih seru berdua.</h1>
           <p className="pr-hero-lead">
-            Temukan companion yang cocok untuk menemani dinner, nonton, jalan-jalan, atau aktivitas favoritmu.
-            Discover → chat → atur date → ketemu. Soal harga: diskusi antar kalian di chat — PacaRent tidak ikut urus.
+            Temukan companion yang cocok buat ngopi, nonton, jalan-jalan, atau sekadar ngobrol.
+            Kenalan dulu, atur aktivitasmu, dan ciptakan momen yang menyenangkan.
           </p>
           <div className="pr-hero-cta">
             <a className="pr-btn pr-btn--primary pr-btn--lg" href="#hasil">
-              Cari Teman Kencan
+              Temukan Companion
             </a>
             <Link className="pr-btn pr-btn--ghost pr-btn--lg" to="/#cara-kerja">
-              How It Works
+              Cara Kerjanya
             </Link>
           </div>
+          <p className="pr-hero-early">Gratis bergabung selama Early Access.</p>
           <ul className="pr-trust" aria-label="Komitmen keamanan PacaRent">
             {TRUST.map(({ icon: Icon, label }) => (
               <li key={label}>
@@ -36,7 +37,7 @@ export default function Hero({ showRegister }: { showRegister: boolean }) {
           </ul>
           {showRegister && (
             <p className="pr-hero-note">
-              Belum punya akun? <Link to="/register">Daftar gratis (Early Access)</Link>
+              Belum punya akun? <Link to="/register">Daftar gratis</Link>
             </p>
           )}
         </div>

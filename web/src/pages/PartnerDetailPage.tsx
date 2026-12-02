@@ -5,7 +5,7 @@ import { api, apiAssetUrl } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { productCopy } from '../copy/productCopy';
 
-const FLOW = ['Kenalan', 'Tulis pesan', 'Chat & sepakat', 'Ketemu'];
+const FLOW = ['Discover', 'Connect', 'Make a Plan', 'Meet'];
 
 export default function PartnerDetailPage() {
   const { id } = useParams();
@@ -95,7 +95,7 @@ export default function PartnerDetailPage() {
           <ArrowLeft size={16} aria-hidden /> Balik ke Explore
         </Link>
 
-        <ol className="pr-flow" aria-label="Alur booking">
+        <ol className="pr-flow" aria-label="Alur kenalan">
           {FLOW.map((label, i) => (
             <li key={label} className={i <= 1 ? 'is-now' : undefined} aria-current={i === 1 ? 'step' : undefined}>
               <span>{i + 1}</span> {label}
@@ -205,7 +205,8 @@ export default function PartnerDetailPage() {
               </button>
               {msg && <p className="pr-form-error" role="alert">{msg}</p>}
               <p className="pr-book-fine">
-                Sebelum gas, baca <Link to="/syarat">S&amp;K</Link>. PacaRent nggak narik biaya per janji temu.
+                Sebelum lanjut, baca <Link to="/syarat">S&amp;K</Link>. Chat tidak wajib berlanjut ke pertemuan.
+                PacaRent tidak menentukan harga antar pengguna.
               </p>
             </form>
           </aside>

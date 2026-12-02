@@ -8,23 +8,39 @@ export default function SiteFooter() {
         <div className="pr-footer-brand">
           <img src="/pacarent-logo.png" alt="PacaRent" width={1200} height={395} className="pr-footer-logo" />
           <p>{productCopy.brandTag}</p>
-          <p className="pr-footer-fine">Khusus 18+. Ketemuan di tempat umum. Early Access gratis. Harga date: diskusi di chat — platform tidak ikut urus.</p>
+          <p className="pr-footer-fine">
+            Khusus 18+. Ketemuan di tempat umum. Early Access gratis. PacaRent tidak menentukan harga antar pengguna.
+          </p>
         </div>
-        <nav aria-label="Jelajah">
-          <h2 className="pr-footer-title">Jelajah</h2>
+        <nav aria-label="Produk">
+          <h2 className="pr-footer-title">Produk</h2>
           <ul>
-            <li><Link to="/">Discover</Link></li>
-            <li><Link to="/#hasil">Find Your Date</Link></li>
-            <li><Link to="/#cara-kerja">How It Works</Link></li>
-            <li><Link to="/#keamanan">Safety</Link></li>
-            <li><Link to="/mitra/daftar">Jadi Talent</Link></li>
+            <li>
+              <Link to="/">Explore</Link>
+            </li>
+            <li>
+              <Link to="/#cara-kerja">How It Works</Link>
+            </li>
+            <li>
+              <Link to="/mitra/daftar">Jadi Companion</Link>
+            </li>
+            <li>
+              <Link to="/#early-access">Early Access</Link>
+            </li>
           </ul>
         </nav>
-        <nav aria-label="Legal">
-          <h2 className="pr-footer-title">Legal</h2>
+        <nav aria-label="Keamanan &amp; legal">
+          <h2 className="pr-footer-title">Keamanan &amp; Legal</h2>
           <ul>
-            <li><Link to="/syarat">Syarat &amp; Ketentuan</Link></li>
-            <li><Link to="/aturan">Community guidelines</Link></li>
+            <li>
+              <Link to="/#keamanan">Safety</Link>
+            </li>
+            <li>
+              <Link to="/aturan">Community Guidelines</Link>
+            </li>
+            <li>
+              <Link to="/syarat">Syarat &amp; Ketentuan</Link>
+            </li>
           </ul>
         </nav>
         <div>
@@ -36,6 +52,7 @@ export default function SiteFooter() {
       </div>
       <div className="pr-wrap pr-footer-bottom">
         <span>© {new Date().getFullYear()} PacaRent</span>
+        <span className="pr-footer-fine">Companion discovery · Early Access</span>
       </div>
     </footer>
   );

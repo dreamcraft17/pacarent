@@ -3,7 +3,6 @@ import type { SampleCompanion } from '../../data/sampleCompanions';
 
 type Props = {
   sample: SampleCompanion;
-  /** Compact stack card for hero preview */
   compact?: boolean;
 };
 
@@ -43,7 +42,7 @@ export default function SampleCompanionCard({ sample, compact = false }: Props) 
           </ul>
         )}
         <div className="pr-card-foot">
-          <span className="pr-rating pr-rating--muted">Harga? Diskusi di chat</span>
+          <span className="pr-rating pr-rating--muted">Kenalan dulu di chat</span>
           <span className="pr-card-cta">Lihat profil</span>
         </div>
       </div>

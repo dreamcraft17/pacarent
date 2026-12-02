@@ -1,9 +1,9 @@
 # PacaRent
 
 > **Author:** Dozer  
-> **Last updated:** 2026-10-26
+> **Last updated:** 2026-12-02
 
-Platform web **plus one / teman kencan**: daftar → jelajahi pendamping → booking → bayar tarif (DOKU mock) → selesai → ulasan. **Membership** Plus/Pro (ala dating-app ladder, mock billing): [`docs/MONETIZATION-SUBSCRIPTION.md`](docs/MONETIZATION-SUBSCRIPTION.md). MVP monorepo: API ASP.NET Core + SPA React.
+Platform web **companion discovery**: daftar → temukan companion → chat → atur rencana (opsional) → ketemu di tempat umum. **Bukan** marketplace sewa / escrow / penentu tarif companion. Early Access: fitur inti gratis. Monetisasi jangka panjang: freemium platform (lihat [`docs/MONETIZATION-SUBSCRIPTION.md`](docs/MONETIZATION-SUBSCRIPTION.md) & [`docs/EARLY-ACCESS.md`](docs/EARLY-ACCESS.md)). Monorepo: API ASP.NET Core + SPA React.
 
 Dokumen produk: [`docs/PRD.md`](docs/PRD.md) · [`docs/SRS.md`](docs/SRS.md) · [`docs/SDD.md`](docs/SDD.md) · status: [`docs/IMPLEMENTATION-STATUS.md`](docs/IMPLEMENTATION-STATUS.md) · UI v3: [`docs/DESIGN-V3.md`](docs/DESIGN-V3.md)
 

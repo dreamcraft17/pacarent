@@ -1,43 +1,44 @@
-/* PacaRent theme tokens — Sticker Brutalism (PACARENT-UI-SPEC-GEN-Z-2026-10-21.md).
-   Single source of truth for all design tokens in the app. */
+/* PacaRent design tokens — companion discovery (2026-12-02).
+   Semantic tokens; prefer these over hardcoded colors in components. */
 :root {
-  /* Warna */
-  --pr-brand: #ff2865; /* brand pink: dekor, blok besar, teks besar */
-  --pr-primary: #e5174f; /* pink AA-safe untuk tombol + teks putih (4.6:1) */
+  /* Brand palette */
+  --pr-brand: #f72565;
+  --pr-primary: #f72565;
+  --pr-primary-hover: #d91e56;
+  --pr-secondary: #ff5c8a;
+  --pr-soft: #ffe2ea;
   --pr-accent: #ffb52e;
-  --pr-pink: #c93a2e;
-  --pr-lilac: #ffe3eb;
-  --pr-coral: #ff7a59;
-  --pr-ink: #18182d;
-  --pr-text: #1c2233;
-  --pr-ink-soft: #47506a;
-  --pr-muted: #5e6577; /* passes 4.5:1 on --pr-canvas */
-  --pr-canvas: #faf5ed;
-  --pr-paper: #ffffff;
-  --pr-mint: #ffe3eb;
-  --pr-danger: #d92d20;
+  --pr-pink: #f72565;
+  --pr-lilac: #ffe2ea;
+  --pr-coral: #ff5c8a;
 
-  /* Shape */
+  /* Surfaces & text */
+  --pr-ink: #19182d;
+  --pr-text: #19182d;
+  --pr-ink-soft: #4a4858;
+  --pr-muted: #73717f;
+  --pr-canvas: #faf7f2;
+  --pr-paper: #ffffff;
+  --pr-mint: #ffe2ea;
+  --pr-danger: #d92d20;
+  --pr-success: #16835e;
+  --pr-warning: #b86e00;
+
+  /* Borders & elevation */
   --pr-border-width: 1.5px;
-  /* --pr-border is a COLOR (not the full shorthand) because several existing
-     rules already consume it as `border: 1px solid var(--pr-border)`. Use
-     `var(--pr-border-width) solid var(--pr-border)` when you want the full
-     spec-style thick black border. */
-  --pr-border: var(--pr-ink);
-  --pr-shadow-sm: 0 2px 6px rgb(20 30 60 / 10%);
-  --pr-shadow: 0 6px 18px rgb(20 30 60 / 12%);
-  --pr-shadow-hover: 0 10px 26px rgb(20 30 60 / 16%);
-  --pr-card-radius: 16px;
+  --pr-border: #eae5e7;
+  --pr-border-strong: #19182d;
+  --pr-shadow-sm: 0 2px 8px rgb(25 24 45 / 8%);
+  --pr-shadow: 0 8px 24px rgb(25 24 45 / 10%);
+  --pr-shadow-hover: 0 14px 32px rgb(25 24 45 / 14%);
+  --pr-card-radius: 20px;
   --pr-pill: 999px;
 
   /* Layout */
-  /* Scales the page container up on wide desktop monitors instead of
-     capping at a fixed width that leaves huge empty margins on either
-     side; still settles back to a normal max-width on laptop screens. */
   --pr-content-max: clamp(1120px, 92vw, 1760px);
-  --pr-wrap: 1280px; /* lebar konten halaman beranda */
+  --pr-wrap: 1280px;
 
-  /* Spacing (kelipatan 4) */
+  /* Spacing (4px scale) */
   --pr-space-1: 4px;
   --pr-space-2: 8px;
   --pr-space-3: 12px;
@@ -45,7 +46,7 @@
   --pr-space-6: 24px;
   --pr-space-8: 32px;
 
-  /* Typography */
+  /* Typography — Plus Jakarta Sans retained */
   --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
   --pr-display-tracking: -0.02em;
@@ -58,26 +59,22 @@
 
   /* Motion */
   --pr-ease: cubic-bezier(.2, .8, .2, 1);
-  --pr-dur: 120ms;
+  --pr-dur: 140ms;
 
   --pr-chip-rotate: 0deg;
 
-  /* Back-compat aliases — keep every page that hasn't been migrated to the
-     new .pr-* components (section 4) rendering sane colors instead of
-     breaking on an undefined var. These all derive from the tokens above. */
+  /* Back-compat aliases */
   --pr-heading: var(--pr-ink);
-  --pr-line: var(--pr-ink);
-  --pr-line-warm: #ddd5c6;
-  --pr-primary-hover: #c9103f;
-  --pr-primary-soft: #ffe3eb;
+  --pr-line: var(--pr-border-strong);
+  --pr-line-warm: #eae5e7;
+  --pr-primary-soft: var(--pr-soft);
   --pr-shadow-soft: var(--pr-shadow);
   --pr-radius: var(--pr-card-radius);
   --pr-booking: var(--pr-primary);
-  --pr-success: #16835e;
-  --pr-discover-bg: #faf5ed;
-  --pr-launch-surface: #faf5ed;
-  --pr-launch-border: var(--pr-ink);
-  --pr-launch-item-surface: var(--pr-mint);
+  --pr-discover-bg: var(--pr-canvas);
+  --pr-launch-surface: var(--pr-canvas);
+  --pr-launch-border: var(--pr-border-strong);
+  --pr-launch-item-surface: var(--pr-soft);
   --pr-launch-item-icon: var(--pr-primary);
 }
 

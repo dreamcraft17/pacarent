@@ -168,6 +168,71 @@
   }
 }
 
+.talent-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.talent-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+  border-radius: 999px;
+  background: #faf7f2;
+  border: 1px solid #eae5e7;
+  color: #73717f;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+.talent-steps li span {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #eae5e7;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.talent-steps li.is-current {
+  color: #19182d;
+  border-color: #19182d;
+}
+.talent-steps li.is-current span {
+  background: #f72565;
+  color: #fff;
+}
+.talent-steps li.is-done {
+  color: #19182d;
+}
+.talent-steps li.is-done span {
+  background: #16835e;
+  color: #fff;
+}
+.talent-apply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.talent-apply-done {
+  display: grid;
+  gap: 0.85rem;
+  justify-items: start;
+}
+.talent-review h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+.talent-review p {
+  margin: 0 0 0.65rem;
+  line-height: 1.55;
+}
+
 /* Profil: kartu pratinjau kosong pakai ilustrasi */
 .profile-preview-photo:not(.has-photo) {
   background:

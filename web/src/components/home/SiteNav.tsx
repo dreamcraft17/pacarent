@@ -7,9 +7,9 @@ import { productCopy } from '../../copy/productCopy';
 type NavItem = { label: string; to: string; match: (path: string, hash: string) => boolean };
 
 const NAV: NavItem[] = [
-  { label: 'Explore', to: '/', match: (p, h) => p === '/' && (h === '' || h === '#profil') },
-  { label: 'Cara Kerja', to: '/#cara-kerja', match: (p, h) => p === '/' && h === '#cara-kerja' },
-  { label: 'Keamanan', to: '/#keamanan', match: (p, h) => p === '/' && h === '#keamanan' },
+  { label: 'Explore', to: '/', match: (p, h) => p === '/' && (h === '' || h === '#hasil' || h === '#profil') },
+  { label: 'How It Works', to: '/#cara-kerja', match: (p, h) => p === '/' && h === '#cara-kerja' },
+  { label: 'Safety', to: '/#keamanan', match: (p, h) => p === '/' && h === '#keamanan' },
 ];
 
 export default function SiteNav({ admin }: { admin: boolean }) {
@@ -41,31 +41,49 @@ export default function SiteNav({ admin }: { admin: boolean }) {
     </Link>
   );
 
-  const talentLink = !me || me.role !== 'Partner' ? (
-    <Link
-      to="/mitra/daftar"
-      className="pr-nav-link"
-      aria-current={pathname === '/mitra/daftar' ? 'page' : undefined}
-    >
-      Jadi Talent
-    </Link>
-  ) : null;
+  const companionLink =
+    !me || me.role !== 'Partner' ? (
+      <Link
+        to="/mitra/daftar"
+        className="pr-nav-link"
+        aria-current={pathname === '/mitra/daftar' ? 'page' : undefined}
+      >
+        {productCopy.topNav.becomeCompanion}
+      </Link>
+    ) : null;
 
   const authActions = loading ? (
-    <span className="pr-nav-muted" aria-live="polite">…</span>
+    <span className="pr-nav-muted" aria-live="polite">
+      …
+    </span>
   ) : me ? (
     <>
-      {me.role === 'Admin' && <Link to="/admin" className="pr-nav-link">Admin</Link>}
-      <Link to="/membership" className="pr-nav-link">{productCopy.membership.navLabel}</Link>
-      <Link to="/profile" className="pr-nav-link">Profil</Link>
+      {me.role === 'Admin' && (
+        <Link to="/admin" className="pr-nav-link">
+          Admin
+        </Link>
+      )}
+      <Link to="/membership" className="pr-nav-link">
+        {productCopy.membership.navLabel}
+      </Link>
+      <Link to="/chat" className="pr-nav-link">
+        Chat
+      </Link>
+      <Link to="/profile" className="pr-nav-link">
+        Profil
+      </Link>
       <button type="button" className="pr-btn pr-btn--ghost pr-btn--sm" onClick={logout}>
         Keluar
       </button>
     </>
   ) : (
     <>
-      <Link to="/login" className="pr-nav-link pr-nav-login">Masuk</Link>
-      <Link to="/register" className="pr-btn pr-btn--primary pr-btn--sm">Daftar</Link>
+      <Link to="/login" className="pr-nav-link pr-nav-login">
+        Masuk
+      </Link>
+      <Link to="/register" className="pr-btn pr-btn--primary pr-btn--sm">
+        Daftar Gratis
+      </Link>
     </>
   );
 
@@ -78,8 +96,12 @@ export default function SiteNav({ admin }: { admin: boolean }) {
 
         {admin ? (
           <div className="pr-nav-actions">
-            <span className="admin-nav-badge"><span className="admin-live-dot" aria-hidden /> Internal admin</span>
-            <Link to="/" className="pr-nav-link">Kembali ke aplikasi</Link>
+            <span className="admin-nav-badge">
+              <span className="admin-live-dot" aria-hidden /> Internal admin
+            </span>
+            <Link to="/" className="pr-nav-link">
+              Kembali ke aplikasi
+            </Link>
             {me && (
               <button type="button" className="pr-btn pr-btn--ghost pr-btn--sm" onClick={logout}>
                 Keluar admin
@@ -90,9 +112,14 @@ export default function SiteNav({ admin }: { admin: boolean }) {
           <>
             <nav className="pr-nav-links" aria-label="Menu utama">
               {NAV.map(link)}
-              {talentLink}
+              {companionLink}
             </nav>
             <div className="pr-nav-actions pr-nav-actions--desktop">{authActions}</div>
+            {!me && (
+              <Link to="/register" className="pr-btn pr-btn--primary pr-btn--sm pr-nav-cta-mobile">
+                Daftar Gratis
+              </Link>
+            )}
             <button
               type="button"
               className="pr-nav-toggle"
@@ -111,7 +138,7 @@ export default function SiteNav({ admin }: { admin: boolean }) {
         <div className="pr-nav-sheet" id="pr-nav-sheet">
           <nav aria-label="Menu seluler">
             {NAV.map(link)}
-            {talentLink}
+            {companionLink}
           </nav>
           <div className="pr-nav-sheet-actions">{authActions}</div>
         </div>

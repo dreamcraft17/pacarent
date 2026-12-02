@@ -19,7 +19,7 @@ export default function SampleDiscoveryGrid({ showRegisterCta = true }: Props) {
       </div>
       <div className="pr-discovery-cta">
         <Link className="pr-btn pr-btn--primary pr-btn--lg" to="/register">
-          Explore All Companions
+          Gabung Early Access
         </Link>
         {showRegisterCta && (
           <a className="pr-btn pr-btn--ghost pr-btn--lg" href="#cara-kerja">

@@ -9,9 +9,18 @@ import { useAuth } from '../auth/AuthContext';
 import Hero from '../components/home/Hero';
 import SearchPanel, { type Filters } from '../components/home/SearchPanel';
 import CategoryCards from '../components/home/CategoryCards';
+import ActivityInspiration from '../components/home/ActivityInspiration';
 import TalentCard, { type Partner } from '../components/home/TalentCard';
 import SampleDiscoveryGrid from '../components/home/SampleDiscoveryGrid';
-import { BecomeTalent, FaqSection, HowItWorks, SafetySection, WhyPacaRent } from '../components/home/HomeSections';
+import {
+  BecomeTalent,
+  EarlyAccessSection,
+  FaqSection,
+  FinalCta,
+  HowItWorks,
+  SafetySection,
+  WhyPacaRent,
+} from '../components/home/HomeSections';
 
 type Category = { id: number; name: string };
 
@@ -33,7 +42,6 @@ export default function BrowseListPage() {
     api<Category[]>('/api/v1/categories').then(setCategories).catch(console.error);
   }, []);
 
-  // Link "/#cara-kerja" dari navbar/footer: router tidak scroll sendiri.
   useEffect(() => {
     if (!hash) return;
     const el = document.getElementById(hash.slice(1));
@@ -62,8 +70,11 @@ export default function BrowseListPage() {
 
   const categoryOptions = useMemo(
     () => [
-      { value: '', label: 'Semua kategori' },
-      ...categories.map((c) => ({ value: String(c.id), label: c.name })),
+      { value: '', label: 'Semua aktivitas' },
+      ...categories.map((c) => ({
+        value: String(c.id),
+        label: c.name.toLowerCase() === 'sewa pacar' ? 'Teman jalan' : c.name,
+      })),
     ],
     [categories],
   );
@@ -79,6 +90,7 @@ export default function BrowseListPage() {
 
   const resetFilters = () => setFilters({ category: '', city: '', gender: '' });
   const hasFilter = !!(category || city || gender);
+  const setCategory = (id: string) => setFilters((f) => ({ ...f, category: id }));
 
   return (
     <div className="pr-home">
@@ -94,21 +106,14 @@ export default function BrowseListPage() {
         />
       </div>
 
-      <CategoryCards
-        categories={categories}
-        selected={category}
-        onSelect={(id) => setFilters((f) => ({ ...f, category: id }))}
-      />
+      <CategoryCards categories={categories} selected={category} onSelect={setCategory} />
 
       <section className="pr-section pr-results pr-results--discovery" id="hasil" aria-labelledby="results-title">
         <div className="pr-wrap">
           <div className="pr-section-head pr-section-head--discovery">
-            <p className="pr-eyebrow">DISCOVER COMPANIONS</p>
-            <h2 id="results-title">Find Your Date</h2>
-            <p>
-              Browse companion, cek profil, pilih aktivitas, lalu chat untuk atur date.
-              Harga dan pembayaran didiskusikan antar pengguna di chat — platform tidak menentukan tarif dan tidak memegang uang.
-            </p>
+            <p className="pr-eyebrow">COMPANION DISCOVERY</p>
+            <h2 id="results-title">Temukan Companion</h2>
+            <p>Kenalan dengan orang yang cocok sama kamu. Fokus ke minat dan aktivitas — bukan harga.</p>
           </div>
 
           {loadError && (
@@ -141,22 +146,17 @@ export default function BrowseListPage() {
                   <Link className="pr-card pr-card--promo" to="/register">
                     <span className="pr-badge">{productCopy.discover.earlyAccessBadge}</span>
                     <h2 className="pr-card-name">Masih dikit yang gabung</h2>
-                    <p className="pr-card-bio">Daftar sekarang, biar bisa nongol duluan di sini.</p>
+                    <p className="pr-card-bio">Daftar sekarang biar bisa kenalan duluan.</p>
                     <span className="pr-card-cta">{productCopy.discover.earlyAccessCta}</span>
                   </Link>
                 )}
-              </div>
-              <div className="pr-discovery-cta">
-                <a className="pr-btn pr-btn--ghost pr-btn--lg" href="#profil">
-                  Explore All Companions
-                </a>
               </div>
             </>
           )}
 
           {!loading && !loadError && partners.length === 0 && !hasFilter && (
             <>
-              <SampleDiscoveryGrid showRegisterCta={false} />
+              <SampleDiscoveryGrid showRegisterCta />
               <LaunchEmptyState
                 id="browse-launch-title"
                 showUserRegister
@@ -178,11 +178,14 @@ export default function BrowseListPage() {
         </div>
       </section>
 
+      <ActivityInspiration categories={categories} onSelect={setCategory} />
       <HowItWorks />
+      <BecomeTalent />
       <WhyPacaRent />
       <SafetySection />
+      <EarlyAccessSection />
       <FaqSection />
-      <BecomeTalent />
+      <FinalCta />
     </div>
   );
 }
