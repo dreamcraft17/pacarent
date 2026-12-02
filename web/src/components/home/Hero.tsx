@@ -1,23 +1,28 @@
 import { Link } from 'react-router-dom';
-import { ShieldCheck, UserCheck, Users } from 'lucide-react';
+import { HeartHandshake, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import HeroDiscoveryPreview from './HeroDiscoveryPreview';
 
 const TRUST = [
   { icon: ShieldCheck, label: 'Khusus 18+' },
-  { icon: UserCheck, label: 'Verified untuk yang lolos cek' },
-  { icon: Users, label: 'Ketemuan di tempat umum' },
+  { icon: HeartHandshake, label: 'Saling menghargai' },
+  { icon: MapPin, label: 'Ketemuan di tempat umum' },
 ];
 
-export default function Hero({ showRegister }: { showRegister: boolean }) {
+export default function Hero({ showRegister: _showRegister }: { showRegister: boolean }) {
   return (
     <section className="pr-hero" aria-labelledby="hero-title">
       <div className="pr-wrap pr-hero-grid">
         <div className="pr-hero-copy">
-          <p className="pr-eyebrow">EARLY ACCESS • COMPANION DISCOVERY</p>
-          <h1 id="hero-title">Momen sederhana, lebih seru berdua.</h1>
+          <p className="pr-early-pill">
+            <Sparkles size={12} aria-hidden /> EARLY ACCESS
+          </p>
+          <h1 id="hero-title" className="pr-hero-title">
+            <span className="pr-hero-title-line">Momen sederhana,</span>
+            <span className="pr-hero-title-accent">lebih seru berdua.</span>
+          </h1>
           <p className="pr-hero-lead">
-            Temukan companion yang cocok buat ngopi, nonton, jalan-jalan, atau sekadar ngobrol.
-            Kenalan dulu, atur aktivitasmu, dan ciptakan momen yang menyenangkan.
+            Temukan companion buat ngopi, nonton, jalan-jalan, atau sekadar ngobrol. Kenalan dulu, lalu
+            atur momen seru bareng.
           </p>
           <div className="pr-hero-cta">
             <a className="pr-btn pr-btn--primary pr-btn--lg" href="#hasil">
@@ -27,19 +32,16 @@ export default function Hero({ showRegister }: { showRegister: boolean }) {
               Cara Kerjanya
             </Link>
           </div>
-          <p className="pr-hero-early">Gratis bergabung selama Early Access.</p>
-          <ul className="pr-trust" aria-label="Komitmen keamanan PacaRent">
+          <p className="pr-hero-early">
+            Gratis bergabung selama <strong>Early Access</strong>.
+          </p>
+          <ul className="pr-trust pr-trust--inline" aria-label="Komitmen keamanan PacaRent">
             {TRUST.map(({ icon: Icon, label }) => (
               <li key={label}>
-                <Icon size={16} aria-hidden /> {label}
+                <Icon size={15} aria-hidden /> {label}
               </li>
             ))}
           </ul>
-          {showRegister && (
-            <p className="pr-hero-note">
-              Belum punya akun? <Link to="/register">Daftar gratis</Link>
-            </p>
-          )}
         </div>
 
         <div className="pr-hero-visual">

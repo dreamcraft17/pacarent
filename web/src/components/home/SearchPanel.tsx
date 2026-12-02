@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MapPin, Search, SlidersHorizontal, Tag, User, X } from 'lucide-react';
+import { MapPin, Search, Tag, User, X } from 'lucide-react';
 import FilterMenu, { type FilterOption } from '../FilterMenu';
 
 export type Filters = { category: string; city: string; gender: string };
@@ -63,8 +63,8 @@ export default function SearchPanel({ filters, categoryOptions, cityOptions, gen
         <FilterMenu label="Gender" placeholder="Semua" value={draft.gender} options={genderOptions} onChange={set('gender')} />
       </div>
       <div className="pr-field">
-        <span className="pr-field-label"><Tag size={14} aria-hidden /> Kategori</span>
-        <FilterMenu label="Kategori" placeholder="Semua kategori" value={draft.category} options={categoryOptions} onChange={set('category')} />
+        <span className="pr-field-label"><Tag size={14} aria-hidden /> Aktivitas</span>
+        <FilterMenu label="Aktivitas" placeholder="Semua aktivitas" value={draft.category} options={categoryOptions} onChange={set('category')} />
       </div>
     </>
   );
@@ -80,13 +80,13 @@ export default function SearchPanel({ filters, categoryOptions, cityOptions, gen
       >
         <div className="pr-search-fields">{fields}</div>
         <button type="submit" className="pr-btn pr-btn--primary pr-search-go">
-          <Search size={18} aria-hidden /> Temukan Companion
+          <Search size={18} aria-hidden /> Cari Companion
         </button>
       </form>
 
       <button type="button" className="pr-search-mobile" onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
-        <SlidersHorizontal size={18} aria-hidden />
-        <span>Cari &amp; filter</span>
+        <Search size={18} aria-hidden />
+        <span>Cari Companion</span>
         {chips.length > 0 && <span className="pr-count" aria-label={`${chips.length} filter aktif`}>{chips.length}</span>}
       </button>
 
@@ -131,7 +131,7 @@ export default function SearchPanel({ filters, categoryOptions, cityOptions, gen
                 Reset
               </button>
               <button type="button" className="pr-btn pr-btn--primary" onClick={submit}>
-                <Search size={18} aria-hidden /> Temukan Companion
+                <Search size={18} aria-hidden /> Cari Companion
               </button>
             </div>
           </div>

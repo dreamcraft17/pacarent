@@ -10,7 +10,7 @@ export type SampleCompanion = {
   city: string;
   intro: string;
   activities: string[];
-  /** Asset brand / ilustrasi — bukan foto profil user. */
+  /** Ilustrasi demo — bukan foto profil user. */
   moodImage: string;
   tone: 'rose' | 'sand' | 'lilac' | 'mint';
 };
@@ -22,28 +22,28 @@ export const SAMPLE_COMPANIONS: SampleCompanion[] = [
     ageHint: 24,
     city: 'Jakarta Selatan',
     intro: 'Suka coffee date dan ngobrol santai. Cocok buat dinner atau kondangan.',
-    activities: ['Coffee Date', 'Dinner', 'Ngobrol'],
-    moodImage: '/home/profile-hero.webp',
+    activities: ['Coffee Date', 'Dinner'],
+    moodImage: '/home/demo/demo-alya.webp',
     tone: 'rose',
   },
   {
     id: 'sample-raka',
     displayName: 'Raka',
     ageHint: 26,
-    city: 'Bandung',
+    city: 'Jakarta Barat',
     intro: 'Teman jalan yang fleksibel — nonton, keliling kota, atau nemenin acara.',
-    activities: ['Nonton', 'Jalan-jalan', 'Event'],
-    moodImage: '/home/talent-hero.webp',
+    activities: ['Nonton', 'Jalan-jalan'],
+    moodImage: '/home/demo/demo-raka.webp',
     tone: 'sand',
   },
   {
-    id: 'sample-mira',
-    displayName: 'Mira',
-    ageHint: 23,
-    city: 'Surabaya',
-    intro: 'Suka hangout di cafe atau ngobrol ringan di tempat rame.',
-    activities: ['Cafe', 'Ngobrol', 'Nongkrong'],
-    moodImage: '/home/auth-duo.webp',
+    id: 'sample-luna',
+    displayName: 'Luna',
+    ageHint: 25,
+    city: 'Tangerang',
+    intro: 'Suka event, traveling singkat, dan hangout di tempat rame.',
+    activities: ['Event', 'Travel'],
+    moodImage: '/home/demo/demo-luna.webp',
     tone: 'lilac',
   },
 ];
