@@ -77,16 +77,13 @@ h4,
 
 .v3-brand-logo {
   display: block;
-  height: 4rem;
+  height: 3.4rem;
   width: auto;
-  /* PNG punya padding transparan bawaan; tarik biar tinggi topbar nggak ikut melar */
-  margin: -0.75rem -0.6rem;
 }
 
 @media (max-width: 640px) {
   .v3-brand-logo {
-    height: 3.25rem;
-    margin: -0.6rem -0.5rem;
+    height: 2.9rem;
   }
 }
 
@@ -120,7 +117,7 @@ h4,
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 800;
-  box-shadow: 3px 3px 0 var(--pr-ink);
+  box-shadow: 0 6px 18px rgb(20 30 60 / 12%);
   transform: rotate(-6deg);
 }
 
@@ -160,7 +157,7 @@ h4,
   color: var(--pr-ink);
   font-size: 0.78rem;
   font-weight: 850;
-  box-shadow: 3px 3px 0 var(--pr-ink);
+  box-shadow: 0 6px 18px rgb(20 30 60 / 12%);
 }
 
 .v3-topbar-actions .v3-topbar-cta:hover {
@@ -231,7 +228,7 @@ h4,
   border: 1px solid var(--pr-line-warm);
   bottom: 0.75rem;
   padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
-  box-shadow: 0 12px 32px rgb(16 47 49 / 12%);
+  box-shadow: 0 12px 32px rgb(20 30 60 / 12%);
   background: rgb(255 254 251 / 94%);
   backdrop-filter: blur(12px);
 }
@@ -416,7 +413,7 @@ h4,
   border: none;
   border-radius: 999px;
   background: var(--pr-ink);
-  color: #f4fffb;
+  color: #edf1f9;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
@@ -541,7 +538,7 @@ h4,
 
 .badge-verified {
   background: var(--pr-ink);
-  color: #c5eee4;
+  color: #d3dcf0;
 }
 
 .muted {
@@ -580,12 +577,12 @@ h4,
 
 .filter-menu.open .filter-menu-trigger {
   border-color: var(--pr-primary);
-  box-shadow: 3px 3px 0 var(--pr-accent);
+  box-shadow: 0 6px 18px rgb(20 30 60 / 12%);
 }
 
 .filter-menu.has-value .filter-menu-trigger {
   border-color: #a8c4c0;
-  background: #fafcfb;
+  background: #edf1f9;
 }
 
 .filter-menu-value {
@@ -666,7 +663,7 @@ h4,
 .v3-auth-aside {
   padding: clamp(1.5rem, 4vw, 2.25rem);
   background: linear-gradient(165deg, var(--pr-ink) 0%, #1a4f4a 100%);
-  color: #ecf8f4;
+  color: #edf1f9;
 }
 
 .v3-auth-aside h2 {

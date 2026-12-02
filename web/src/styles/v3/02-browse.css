@@ -9,33 +9,35 @@
 .browse-masthead {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(14rem, 0.85fr);
-  gap: clamp(1.5rem, 4vw, 2.5rem);
+  gap: clamp(2rem, 5vw, 4rem);
   align-items: start;
-  padding: clamp(1.25rem, 4vw, 2rem) 0 0.5rem;
-  margin-bottom: 0.5rem;
+  padding: clamp(1.75rem, 5vw, 3rem) 0 1rem;
+  margin-bottom: clamp(1rem, 2.5vw, 1.75rem);
 }
 
 .browse-kicker {
-  margin: 0 0 0.65rem;
+  margin: 0 0 1rem;
   color: var(--pr-primary);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .browse-masthead h1 {
-  max-width: 15ch;
+  max-width: 16ch;
   margin: 0;
-  font-size: clamp(2.1rem, 5vw, 3.6rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+  line-height: 1.15;
+  word-spacing: 0.04em;
+  letter-spacing: var(--pr-track-display);
   color: var(--pr-ink);
 }
 
 .pr-hl {
   background: var(--pr-accent);
-  padding: 0 0.15em;
+  padding: 0.02em 0.22em;
+  line-height: 1.3;
   border: var(--pr-border-width) solid var(--pr-border);
   border-radius: 8px;
   box-decoration-break: clone;
@@ -43,30 +45,32 @@
 }
 
 .browse-tagline {
-  margin: 0.4rem 0 0;
+  margin: 1rem 0 0;
   font-weight: 700;
+  line-height: 1.5;
   color: var(--pr-ink-soft);
 }
 
 .browse-tagline-disclaimer {
-  margin: 0.25rem 0 0;
+  margin: 0.4rem 0 0;
   font-size: 0.82rem;
+  line-height: 1.5;
   font-style: italic;
   color: var(--pr-muted);
 }
 
 .browse-dek {
   max-width: 36rem;
-  margin: 0.9rem 0 0;
+  margin: 1.1rem 0 0;
   color: var(--pr-ink-soft);
   font-size: 1.05rem;
-  line-height: 1.55;
+  line-height: 1.7;
 }
 
 .browse-moment-picker {
   display: grid;
-  gap: 0.55rem;
-  margin-top: 1rem;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
 }
 
 .browse-moment-label {
@@ -79,14 +83,14 @@
 .browse-moment-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.6rem;
 }
 
 .browse-moment-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 2.4rem;
+  min-height: 2.75rem; /* target sentuh ~44px */
   padding: 0.5rem 0.8rem;
   border: 1px solid var(--pr-line-warm);
   border-radius: 999px;
@@ -120,8 +124,8 @@
 .browse-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-top: 1.2rem;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
 }
 
 .browse-hero-action {
@@ -143,11 +147,11 @@
   border-color: transparent;
   background: var(--pr-accent);
   color: var(--pr-ink);
-  box-shadow: 0 5px 0 rgb(16 47 49 / 13%);
+  box-shadow: 0 5px 0 rgb(20 30 60 / 13%);
 }
 
 .browse-hero-action:hover { transform: translateY(-1px); }
-.browse-hero-action--primary:hover { background: #b9e94b; }
+.browse-hero-action--primary:hover { background: #fbd58a; }
 .browse-hero-action:not(.browse-hero-action--primary):hover { background: var(--pr-ink); color: #fffefb; }
 
 .browse-hero-trust {
@@ -205,7 +209,7 @@
   color: #fffefb;
   font-size: clamp(1.35rem, 2.5vw, 1.8rem);
   line-height: 1.05;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--pr-track-display);
 }
 
 .browse-plan-steps {
@@ -250,7 +254,7 @@
 }
 
 .browse-plan-step strong { display: block; font-size: 0.88rem; color: #fffefb; }
-.browse-plan-step small { display: block; margin-top: 0.15rem; color: #b9d1cb; font-size: 0.78rem; }
+.browse-plan-step small { display: block; margin-top: 0.15rem; color: #c4cee4; font-size: 0.78rem; }
 
 .browse-toolbar {
   position: sticky;
@@ -261,18 +265,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1rem;
-  margin-bottom: 1.35rem;
-  padding: 0.65rem 0.85rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  padding: 0.8rem 1rem;
   border: var(--pr-border-width) solid var(--pr-ink);
   border-radius: 16px;
-  background: linear-gradient(135deg, #0b5b54 0%, var(--pr-primary) 100%);
+  background: linear-gradient(135deg, #14264f 0%, var(--pr-primary) 100%);
   backdrop-filter: blur(8px);
-  box-shadow: 5px 5px 0 var(--pr-accent);
+  box-shadow: 0 6px 18px rgb(20 30 60 / 12%);
 }
 
 .browse-toolbar-label { display: grid; gap: 0.18rem; min-width: 14rem; }
 .browse-toolbar-label strong { color: #fffefb; font-size: 1rem; line-height: 1.15; }
-.browse-toolbar-label small { color: #c9e4dc; font-size: 0.72rem; line-height: 1.3; }
+.browse-toolbar-label small { color: #c9d5ec; font-size: 0.72rem; line-height: 1.3; }
 
 .browse-filters {
   display: grid;
@@ -307,7 +311,7 @@
 .browse-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.15rem;
+  gap: clamp(1.15rem, 2vw, 1.6rem);
 }
 
 .browse-card {
@@ -355,7 +359,7 @@
   position: absolute;
   inset: 35% 0 0;
   z-index: 0;
-  background: linear-gradient(180deg, transparent, rgb(16 47 49 / 42%));
+  background: linear-gradient(180deg, transparent, rgb(20 30 60 / 42%));
 }
 
 .browse-card-media--placeholder {
@@ -396,7 +400,7 @@
 
 .browse-chip-verified {
   background: var(--pr-ink);
-  color: #c5eee4;
+  color: #d3dcf0;
 }
 
 .browse-card-body {
@@ -435,7 +439,7 @@
   font-family: var(--font-display);
   font-size: 1.15rem;
   line-height: 1.2;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--pr-track-display);
 }
 
 .browse-card-city {
@@ -509,7 +513,7 @@
 
 .browse-card--skeleton {
   min-height: 380px;
-  background: linear-gradient(110deg, #ece8e1 8%, #f7f4ef 18%, #ece8e1 33%);
+  background: linear-gradient(110deg, #e4dccb 8%, #f5efe4 18%, #e4dccb 33%);
   background-size: 200% 100%;
   animation: browse-shimmer 1.2s linear infinite;
 }
@@ -556,7 +560,7 @@
   max-width: 28rem;
   font-size: clamp(1.5rem, 3.2vw, 2.1rem);
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--pr-track-display);
 }
 
 .launch-panel-lead {
@@ -594,7 +598,7 @@
   border: 1.5px solid var(--pr-ink);
   border-radius: 20px;
   background: var(--pr-paper);
-  box-shadow: 6px 6px 0 var(--pr-ink);
+  box-shadow: 0 6px 18px rgb(20 30 60 / 12%);
   transform: rotate(2deg);
   overflow: hidden;
 }
@@ -696,13 +700,13 @@
 .launch-btn-primary {
   background: var(--pr-accent);
   color: var(--pr-ink);
-  box-shadow: 3px 3px 0 var(--pr-ink);
+  box-shadow: 0 6px 18px rgb(20 30 60 / 12%);
 }
 
 .launch-btn-primary:hover {
   background: var(--pr-coral);
   transform: translate(1px, 1px);
-  box-shadow: 2px 2px 0 var(--pr-ink);
+  box-shadow: 0 6px 18px rgb(20 30 60 / 12%);
 }
 
 .launch-btn-secondary {

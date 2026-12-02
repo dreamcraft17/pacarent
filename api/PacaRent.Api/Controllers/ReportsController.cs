@@ -5,6 +5,7 @@ using PacaRent.Api.Extensions;
 using PacaRent.Api.Models;
 using PacaRent.Core.Entities;
 using PacaRent.Core.Enums;
+using PacaRent.Core.Rules;
 using PacaRent.Infra.Data;
 using PacaRent.Infra.Services;
 
@@ -14,6 +15,10 @@ namespace PacaRent.Api.Controllers;
 [Authorize]
 public class ReportsController(PacaRentDbContext db, INotificationService notify, IAuditService audit) : ApiControllerBase
 {
+    [HttpGet("categories")]
+    [AllowAnonymous]
+    public IActionResult Categories() => Ok(ReportCategories.All);
+
     [HttpPost]
     [EnableRateLimiting(RateLimitPolicies.Write)]
     public async Task<IActionResult> Create([FromBody] CreateReportRequest req, CancellationToken ct)
@@ -35,8 +40,15 @@ public class ReportsController(PacaRentDbContext db, INotificationService notify
             return BadRequestError("reason_required", "Alasan laporan wajib diisi.");
         }
 
+        var category = string.IsNullOrWhiteSpace(req.Category) ? "other" : req.Category.Trim().ToLowerInvariant();
+        if (!ReportCategories.IsValid(category))
+        {
+            return BadRequestError("invalid_category", "Kategori laporan tidak valid.");
+        }
+
         var report = new Report
         {
+            Category = category,
             Id = Guid.NewGuid(),
             ReporterId = userId.Value,
             TargetType = targetType,

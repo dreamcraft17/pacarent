@@ -55,23 +55,24 @@ public class PacaRentBackgroundService(IServiceProvider services, ILogger<PacaRe
             .ToListAsync(ct);
         if (expired.Count == 0) return;
 
-        foreach (var b in expired) b.Status = BookingStatus.Cancelled;
+        foreach (var b in expired) b.Status = BookingStatus.Expired;
         await db.SaveChangesAsync(ct);
 
         var notify = sp.GetRequiredService<INotificationService>();
         var audit = sp.GetRequiredService<IAuditService>();
         foreach (var b in expired)
         {
-            await notify.NotifyAsync(b.UserId, NotificationType.Booking, "Booking dibatalkan", "Mitra tidak merespons dalam batas waktu.", ct);
-            await notify.NotifyAsync(b.PartnerId, NotificationType.Booking, "Booking dibatalkan", "Booking dibatalkan otomatis karena tidak direspons.", ct);
-            await audit.LogAsync(null, "auto_cancel", "booking", b.Id.ToString(), new { reason = "partner_no_response" }, ct);
+            await notify.NotifyAsync(b.UserId, NotificationType.Booking, "Janji temu kedaluwarsa", "Talent belum menjawab sampai batas waktu, jadi request otomatis kedaluwarsa.", ct);
+            await notify.NotifyAsync(b.PartnerId, NotificationType.Booking, "Janji temu kedaluwarsa", "Request kedaluwarsa karena belum dijawab.", ct);
+            await audit.LogAsync(null, "expire_appointment", "booking", b.Id.ToString(), new { reason = "partner_no_response" }, ct);
         }
     }
 
     /// <summary>Accepted but never paid by the scheduled time (only when payments are on).</summary>
     private static async Task ExpireUnpaidBookingsAsync(IServiceProvider sp, DateTime now, CancellationToken ct)
     {
-        if (sp.GetRequiredService<IOptionsMonitor<PacaRentSettings>>().CurrentValue.SkipBookingPayment) return;
+        // Alur pembayaran booking sudah dimatikan (PacaRent bukan perantara pembayaran).
+        if (!sp.GetRequiredService<IOptionsMonitor<PacaRentSettings>>().CurrentValue.LegacyBookingPaymentsEnabled) return;
 
         var db = sp.GetRequiredService<PacaRentDbContext>();
         var expired = await db.Bookings
@@ -107,6 +108,9 @@ public class PacaRentBackgroundService(IServiceProvider services, ILogger<PacaRe
     /// <summary>Claim window passed without a dispute → pay the partner.</summary>
     private static async Task ReleasePaymentsAsync(IServiceProvider sp, DateTime now, CancellationToken ct)
     {
+        // Tidak ada pencairan dana otomatis: PacaRent tidak memegang uang pengguna.
+        if (!sp.GetRequiredService<IOptionsMonitor<PacaRentSettings>>().CurrentValue.LegacyBookingPaymentsEnabled) return;
+
         var db = sp.GetRequiredService<PacaRentDbContext>();
         var toRelease = await db.Bookings
             .Include(b => b.Payment)

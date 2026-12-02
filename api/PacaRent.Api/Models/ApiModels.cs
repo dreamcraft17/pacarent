@@ -62,6 +62,7 @@ public record CreateBookingRequest(
 
 /// <summary>Body optional. <c>TotalAmount</c> = harga yang disepakati di chat (IDR); wajib diisi
 /// sebelum customer bisa checkout kalau pembayaran aktif.</summary>
+/// <summary>Body lama diabaikan (PacaRent tidak mengatur harga). Dipertahankan demi kompatibilitas klien lama.</summary>
 public record AcceptBookingRequest(decimal? TotalAmount);
 
 public record DisputeBookingRequest([StringLength(1000, MinimumLength = 3)] string Reason);
@@ -76,7 +77,8 @@ public record CreateReportRequest(
     string TargetType,
     Guid TargetId,
     [StringLength(100, MinimumLength = 1)] string Reason,
-    [StringLength(2000)] string Description);
+    [StringLength(2000)] string Description,
+    string? Category = null);
 
 public record RejectPartnerRequest([StringLength(500, MinimumLength = 1)] string Reason);
 
@@ -127,7 +129,8 @@ public record PartnerSummaryDto(
     double Rating,
     int ReviewCount,
     bool Boosted,
-    bool PendampingPro);
+    bool PendampingPro,
+    string Availability = "available");
 
 public record PartnerPublicProfileDto(
     string Bio,
@@ -141,7 +144,7 @@ public record PartnerDetailDto(Guid Id, PublicProfileDto Profile, PartnerPublicP
 
 public record ReviewDto(Guid Id, Guid BookingId, Guid TargetId, int Rating, string? Comment, DateTime CreatedAt);
 
-public record PartnerDetailResponse(PartnerDetailDto Partner, IReadOnlyList<ReviewDto> Reviews, bool PendampingPro);
+public record PartnerDetailResponse(PartnerDetailDto Partner, IReadOnlyList<ReviewDto> Reviews, bool PendampingPro, string Availability = "available");
 
 public record BookingPaymentDto(Guid Id, PaymentStatus Status, decimal Amount, decimal PlatformFee);
 
@@ -159,16 +162,15 @@ public record BookingDto(
     DateTime CreatedAt,
     DateTime? PartnerRespondBy,
     DateTime? CompletedAt,
-    DateTime? ClaimDeadline,
-    decimal TotalAmount,
     bool IsPriorityBooking,
-    BookingPaymentDto? Payment);
+    string AppointmentStatus);
 
 public record ChatMessageDto(Guid Id, Guid SenderId, string Text, DateTime SentAt);
 
 public record ConversationPersonDto(Guid Id, string? FullName, string? City, string? PhotoUrl);
 
-public record ConversationSummaryDto(Guid Id, ConversationPersonDto Person, ChatMessageDto? LastMessage, DateTime UpdatedAt);
+public record ConversationSummaryDto(Guid Id, ConversationPersonDto Person, ChatMessageDto? LastMessage, DateTime UpdatedAt,
+    string RequestStatus = "accepted", int Unread = 0, bool Muted = false, bool Archived = false, bool IsIncomingRequest = false);
 
 public record ReportDto(
     Guid Id,

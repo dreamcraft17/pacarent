@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import AdminPage from './pages/AdminPage';
 import BookingsPage from './pages/BookingsPage';
@@ -13,10 +13,11 @@ import RegisterPage from './pages/RegisterPage';
 import TermsPage from './pages/TermsPage';
 import CommunityGuidelinesPage from './pages/CommunityGuidelinesPage';
 import BottomNav from './components/BottomNav';
-import { productCopy } from './copy/productCopy';
+import SiteNav from './components/home/SiteNav';
+import SiteFooter from './components/home/SiteFooter';
+import AdminFooter from './components/home/AdminFooter';
 
 function Shell() {
-  const { me, logout, loading } = useAuth();
   const { pathname } = useLocation();
   const isAdminRoute = pathname === '/admin';
   const isLanding = pathname === '/';
@@ -24,47 +25,8 @@ function Shell() {
 
   return (
     <div className="app app-v3">
-      <header className={`v3-topbar${isAdminRoute ? ' v3-topbar--admin' : ''}`}>
-        <Link to="/" className="v3-brand">
-          <img className="v3-brand-logo" src="/pacarent-logo.png" alt="PacaRent" width={866} height={288} />
-        </Link>
-        <div className="v3-topbar-actions">
-          {isAdminRoute ? (
-            <>
-              <span className="admin-nav-badge"><span className="admin-live-dot" aria-hidden /> Internal admin</span>
-              <Link to="/">Kembali ke aplikasi</Link>
-            </>
-          ) : (
-            <>
-              <Link to="/syarat">S&amp;K</Link>
-              <Link to="/aturan">Aturan</Link>
-              {isLanding && (
-                <a className="v3-topbar-cta" href="#profil">
-                  Pilih yang nemenin <span aria-hidden="true">↘</span>
-                </a>
-              )}
-              {me?.role === 'Admin' && <Link to="/admin">Admin</Link>}
-              {me && me.role !== 'Partner' && (
-                <Link to="/mitra/daftar">{productCopy.topNav.becomeCompanion}</Link>
-              )}
-              {me && <Link to="/membership">{productCopy.membership.navLabel}</Link>}
-            </>
-          )}
-          {loading ? (
-            <span className="v3-muted">...</span>
-          ) : me ? (
-            <>
-              {!isAdminRoute && <Link to="/profile">Profil</Link>}
-              <button type="button" onClick={logout}>
-                {isAdminRoute ? 'Keluar admin' : 'Keluar'}
-              </button>
-            </>
-          ) : (
-            <Link className="v3-topbar-login" to="/login">Masuk</Link>
-          )}
-        </div>
-      </header>
-      <main className={`v3-main${hideBottomNav ? '' : ' v3-main--nav'}`}>
+      <SiteNav admin={isAdminRoute} />
+      <main className={`v3-main${isLanding ? ' v3-main--landing' : ''}${hideBottomNav ? '' : ' v3-main--nav'}`}>
         <Routes>
           <Route path="/" element={<BrowseListPage />} />
           <Route path="/cari" element={<Navigate to="/" replace />} />
@@ -82,7 +44,7 @@ function Shell() {
         </Routes>
       </main>
       {!hideBottomNav && <BottomNav />}
-      <footer className="v3-footer">{productCopy.brandTag} · Early access</footer>
+      {isAdminRoute ? <AdminFooter /> : <SiteFooter />}
     </div>
   );
 }

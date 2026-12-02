@@ -5,7 +5,16 @@ using PacaRent.Core.Options;
 
 namespace PacaRent.Infra.Services;
 
-public record PlatformSettingsDto(bool SkipRegistrationOtp, bool SkipBookingPayment);
+public record PlatformSettingsDto(
+    bool SkipRegistrationOtp,
+    bool SkipBookingPayment,
+    bool EarlyAccessEnabled = true,
+    bool MembershipCheckoutEnabled = false,
+    bool BoostCheckoutEnabled = false,
+    bool OpenDateRequestEnabled = false,
+    bool GalleryEnabled = true,
+    bool RecommendationsEnabled = false,
+    bool ProductAnalyticsEnabled = true);
 
 public interface IPlatformSettingsService
 {
@@ -34,7 +43,16 @@ public class PlatformSettingsService(
     public PlatformSettingsDto GetCurrent()
     {
         var current = options.CurrentValue;
-        return new PlatformSettingsDto(current.SkipRegistrationOtp, current.SkipBookingPayment);
+        return new PlatformSettingsDto(
+            current.SkipRegistrationOtp,
+            current.SkipBookingPayment,
+            current.EarlyAccessEnabled,
+            current.MembershipCheckoutEnabled,
+            current.BoostCheckoutEnabled,
+            current.OpenDateRequestEnabled,
+            current.GalleryEnabled,
+            current.RecommendationsEnabled,
+            current.ProductAnalyticsEnabled);
     }
 
     public async Task<PlatformSettingsDto> UpdateAsync(PlatformSettingsDto updated, CancellationToken ct = default)
@@ -52,6 +70,13 @@ public class PlatformSettingsService(
                 {
                     [nameof(PacaRentSettings.SkipRegistrationOtp)] = updated.SkipRegistrationOtp,
                     [nameof(PacaRentSettings.SkipBookingPayment)] = updated.SkipBookingPayment,
+                    [nameof(PacaRentSettings.EarlyAccessEnabled)] = updated.EarlyAccessEnabled,
+                    [nameof(PacaRentSettings.MembershipCheckoutEnabled)] = updated.MembershipCheckoutEnabled,
+                    [nameof(PacaRentSettings.BoostCheckoutEnabled)] = updated.BoostCheckoutEnabled,
+                    [nameof(PacaRentSettings.OpenDateRequestEnabled)] = updated.OpenDateRequestEnabled,
+                    [nameof(PacaRentSettings.GalleryEnabled)] = updated.GalleryEnabled,
+                    [nameof(PacaRentSettings.RecommendationsEnabled)] = updated.RecommendationsEnabled,
+                    [nameof(PacaRentSettings.ProductAnalyticsEnabled)] = updated.ProductAnalyticsEnabled,
                 },
             };
             await File.WriteAllTextAsync(path, JsonSerializer.Serialize(payload, JsonOptions), ct);

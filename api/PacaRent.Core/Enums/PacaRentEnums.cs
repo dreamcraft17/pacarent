@@ -36,7 +36,16 @@ public enum BookingStatus
     Completed = 4,
     Cancelled = 5,
     Refunded = 6,
-    Disputed = 7
+    Disputed = 7,
+
+    // Janji Temu (appointment) lifecycle. Nilai lama TIDAK diubah/dihapus supaya data historis
+    // dan kompatibilitas API tetap aman. Pemetaan nama tampilan ada di AppointmentLifecycle.
+    /// <summary>Talent menolak request (sebelumnya dicatat sebagai Cancelled).</summary>
+    Declined = 8,
+    /// <summary>Request tidak dijawab sampai batas waktu, atau jadwal lewat tanpa dikonfirmasi.</summary>
+    Expired = 9,
+    /// <summary>Salah satu pihak melaporkan pihak lain tidak datang. Hanya setelah jadwal lewat.</summary>
+    NoShowReported = 10
 }
 
 public enum PaymentStatus

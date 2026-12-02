@@ -2,31 +2,32 @@
    Single source of truth for all design tokens in the app. */
 :root {
   /* Warna */
-  --pr-primary: #097466; /* spec said #0b8f7f; darkened so white text on it passes 4.5:1 contrast */
-  --pr-accent: #d9ff3d;
-  --pr-pink: #ff5fa2;
-  --pr-lilac: #c8b6ff;
+  --pr-brand: #ff2865; /* brand pink: dekor, blok besar, teks besar */
+  --pr-primary: #e5174f; /* pink AA-safe untuk tombol + teks putih (4.6:1) */
+  --pr-accent: #ffb52e;
+  --pr-pink: #c93a2e;
+  --pr-lilac: #ffe3eb;
   --pr-coral: #ff7a59;
-  --pr-ink: #0a0a0a;
-  --pr-text: #1f2a2b;
-  --pr-ink-soft: #4a5657;
-  --pr-muted: #5f6c6d; /* spec said #6e7a7b; darkened so it passes 4.5:1 on --pr-canvas */
-  --pr-canvas: #fff6e5;
+  --pr-ink: #18182d;
+  --pr-text: #1c2233;
+  --pr-ink-soft: #47506a;
+  --pr-muted: #5e6577; /* passes 4.5:1 on --pr-canvas */
+  --pr-canvas: #faf5ed;
   --pr-paper: #ffffff;
-  --pr-mint: #e4fff7;
+  --pr-mint: #ffe3eb;
   --pr-danger: #d92d20;
 
   /* Shape */
-  --pr-border-width: 2px;
+  --pr-border-width: 1.5px;
   /* --pr-border is a COLOR (not the full shorthand) because several existing
      rules already consume it as `border: 1px solid var(--pr-border)`. Use
      `var(--pr-border-width) solid var(--pr-border)` when you want the full
      spec-style thick black border. */
   --pr-border: var(--pr-ink);
-  --pr-shadow-sm: 3px 3px 0 var(--pr-ink);
-  --pr-shadow: 4px 4px 0 var(--pr-ink);
-  --pr-shadow-hover: 6px 6px 0 var(--pr-ink);
-  --pr-card-radius: 14px;
+  --pr-shadow-sm: 0 2px 6px rgb(20 30 60 / 10%);
+  --pr-shadow: 0 6px 18px rgb(20 30 60 / 12%);
+  --pr-shadow-hover: 0 10px 26px rgb(20 30 60 / 16%);
+  --pr-card-radius: 16px;
   --pr-pill: 999px;
 
   /* Layout */
@@ -34,6 +35,7 @@
      capping at a fixed width that leaves huge empty margins on either
      side; still settles back to a normal max-width on laptop screens. */
   --pr-content-max: clamp(1120px, 92vw, 1760px);
+  --pr-wrap: 1280px; /* lebar konten halaman beranda */
 
   /* Spacing (kelipatan 4) */
   --pr-space-1: 4px;
@@ -44,9 +46,10 @@
   --pr-space-8: 32px;
 
   /* Typography */
-  --font-display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
-  --font-body: 'DM Sans', system-ui, sans-serif;
-  --pr-display-tracking: -0.03em;
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --pr-display-tracking: -0.02em;
+  --pr-track-display: -0.025em;
   --pr-text-sm: 14px;
   --pr-text-base: 16px;
   --pr-text-lg: 20px;
@@ -57,22 +60,22 @@
   --pr-ease: cubic-bezier(.2, .8, .2, 1);
   --pr-dur: 120ms;
 
-  --pr-chip-rotate: -2deg;
+  --pr-chip-rotate: 0deg;
 
   /* Back-compat aliases — keep every page that hasn't been migrated to the
      new .pr-* components (section 4) rendering sane colors instead of
      breaking on an undefined var. These all derive from the tokens above. */
   --pr-heading: var(--pr-ink);
   --pr-line: var(--pr-ink);
-  --pr-line-warm: #ddd9d0;
-  --pr-primary-hover: #065950;
-  --pr-primary-soft: #e3f7f3;
+  --pr-line-warm: #ddd5c6;
+  --pr-primary-hover: #c9103f;
+  --pr-primary-soft: #ffe3eb;
   --pr-shadow-soft: var(--pr-shadow);
   --pr-radius: var(--pr-card-radius);
   --pr-booking: var(--pr-primary);
-  --pr-success: #1a8a5f;
-  --pr-discover-bg: #fff9ec;
-  --pr-launch-surface: #fff9ec;
+  --pr-success: #16835e;
+  --pr-discover-bg: #faf5ed;
+  --pr-launch-surface: #faf5ed;
   --pr-launch-border: var(--pr-ink);
   --pr-launch-item-surface: var(--pr-mint);
   --pr-launch-item-icon: var(--pr-primary);

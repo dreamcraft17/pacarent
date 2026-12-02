@@ -17,8 +17,20 @@ public class AdminController(
     IDocumentStorageService documents,
     INotificationService notify,
     IAuditService audit,
-    IPlatformSettingsService platformSettings) : ApiControllerBase
+    IPlatformSettingsService platformSettings,
+    Microsoft.Extensions.Options.IOptionsMonitor<PacaRent.Core.Options.PacaRentSettings> pacaSettings) : ApiControllerBase
 {
+    /// <summary>Release/refund dana = fungsi escrow lama. Dimatikan; data pembayaran historis tetap bisa dibaca.</summary>
+    private ObjectResult? LegacyPaymentsDisabled() =>
+        pacaSettings.CurrentValue.LegacyBookingPaymentsEnabled
+            ? null
+            : new ObjectResult(new
+            {
+                code = "payments_disabled",
+                message = "PacaRent tidak memproses pembayaran antar pengguna. Release dan refund sudah dinonaktifkan.",
+            })
+            { StatusCode = StatusCodes.Status410Gone };
+
     [HttpGet("settings")]
     public IActionResult GetSettings() => Ok(platformSettings.GetCurrent());
 
@@ -182,6 +194,7 @@ public class AdminController(
     [HttpPost("payments/{id:guid}/release")]
     public async Task<IActionResult> ManualRelease(Guid id, CancellationToken ct)
     {
+        if (LegacyPaymentsDisabled() is { } disabled) return disabled;
         var payment = await db.Payments.Include(p => p.Booking).FirstOrDefaultAsync(p => p.Id == id, ct);
         if (payment is null) return NotFoundError("payment_not_found", "Pembayaran tidak ditemukan.");
         if (payment.Status != PaymentStatus.Held)
@@ -213,6 +226,7 @@ public class AdminController(
     [HttpPost("payments/{id:guid}/refund")]
     public async Task<IActionResult> ManualRefund(Guid id, CancellationToken ct)
     {
+        if (LegacyPaymentsDisabled() is { } disabled) return disabled;
         var payment = await db.Payments.Include(p => p.Booking).FirstOrDefaultAsync(p => p.Id == id, ct);
         if (payment is null) return NotFoundError("payment_not_found", "Pembayaran tidak ditemukan.");
         if (payment.Status != PaymentStatus.Held)

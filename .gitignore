@@ -11,3 +11,4 @@ web/dist/
 appsettings.*.local.json
 
 docs/
+.claude/rules/handoff.md

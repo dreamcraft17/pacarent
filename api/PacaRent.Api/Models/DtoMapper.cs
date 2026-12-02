@@ -31,10 +31,8 @@ public static class DtoMapper
         b.CreatedAt,
         b.PartnerRespondBy,
         b.CompletedAt,
-        b.ClaimDeadline,
-        b.TotalAmount,
         b.IsPriorityBooking,
-        b.Payment is null ? null : new BookingPaymentDto(b.Payment.Id, b.Payment.Status, b.Payment.Amount, b.Payment.PlatformFee));
+        PacaRent.Core.Rules.AppointmentLifecycle.ApiName(b.Status));
 
     public static ChatMessageDto ToDto(this Message m) => new(m.Id, m.SenderId, m.Text, m.SentAt);
 

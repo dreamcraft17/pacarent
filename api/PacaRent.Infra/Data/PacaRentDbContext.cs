@@ -23,6 +23,9 @@ public class PacaRentDbContext(DbContextOptions<PacaRentDbContext> options) : Db
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<BoostActivation> BoostActivations => Set<BoostActivation>();
     public DbSet<ProfileView> ProfileViews => Set<ProfileView>();
+    public DbSet<FavoriteTalent> FavoriteTalents => Set<FavoriteTalent>();
+    public DbSet<UserBlock> UserBlocks => Set<UserBlock>();
+    public DbSet<GalleryPhoto> GalleryPhotos => Set<GalleryPhoto>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -121,6 +124,30 @@ public class PacaRentDbContext(DbContextOptions<PacaRentDbContext> options) : Db
             e.HasKey(x => x.Id);
             e.HasOne(x => x.Partner).WithMany().HasForeignKey(x => x.PartnerId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.PartnerId, x.ExpiresAt });
+        });
+
+        modelBuilder.Entity<FavoriteTalent>(e =>
+        {
+            e.HasKey(x => new { x.UserId, x.PartnerId });
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Partner).WithMany().HasForeignKey(x => x.PartnerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<UserBlock>(e =>
+        {
+            e.HasKey(x => new { x.BlockerId, x.BlockedId });
+            e.HasIndex(x => x.BlockedId);
+            e.HasOne(x => x.Blocker).WithMany().HasForeignKey(x => x.BlockerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Blocked).WithMany().HasForeignKey(x => x.BlockedId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<GalleryPhoto>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.PartnerId, x.SortOrder });
+            e.Property(x => x.Data).HasColumnType("bytea");
+            e.Property(x => x.ContentType).HasMaxLength(50);
+            e.HasOne(x => x.Partner).WithMany().HasForeignKey(x => x.PartnerId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<ProfileView>(e =>

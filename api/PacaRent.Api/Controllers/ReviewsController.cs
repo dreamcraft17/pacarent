@@ -6,6 +6,7 @@ using PacaRent.Api.Extensions;
 using PacaRent.Api.Models;
 using PacaRent.Core.Entities;
 using PacaRent.Core.Enums;
+using PacaRent.Core.Rules;
 using PacaRent.Infra.Data;
 using PacaRent.Infra.Services;
 
@@ -38,8 +39,13 @@ public class ReviewsController(PacaRentDbContext db, IAuditService audit) : ApiC
             return ConflictError("not_completed", "Ulasan hanya setelah layanan selesai.");
         }
 
-        // You review the other party — never yourself.
-        var expectedTarget = booking.UserId == userId ? booking.PartnerId : booking.UserId;
+        // Hanya customer yang boleh mengulas talent, dan hanya dari janji temu yang selesai (AppointmentLifecycle.CanReview).
+        if (!AppointmentLifecycle.CanReview(booking, userId.Value))
+        {
+            return ForbiddenError("Ulasan hanya dari customer untuk janji temu yang sudah selesai.");
+        }
+
+        var expectedTarget = booking.PartnerId;
         if (req.TargetId != expectedTarget)
         {
             return BadRequestError("invalid_target", "Target ulasan tidak valid.");

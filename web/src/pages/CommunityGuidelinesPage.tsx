@@ -1,13 +1,15 @@
 import { Link } from 'react-router-dom';
+import { ShieldAlert, ShieldCheck } from 'lucide-react';
 
 export default function CommunityGuidelinesPage() {
   return (
-    <article className="terms-page">
+    <article className="terms-page terms-page--v2 terms-page--rules">
       <header className="terms-header">
-        <p className="terms-eyebrow">Aturan main</p>
+        <img className="terms-art terms-art--hero" src="/home/rules-hero.webp" alt="" width={300} height={205} loading="eager" />
+        <p className="terms-eyebrow"><ShieldCheck size={14} aria-hidden /> Aturan Komunitas</p>
         <h1>Aturan Komunitas</h1>
         <p className="terms-lead">
-          Aturan ini wajib dipatuhi setiap pengguna dan pendamping. Pelanggaran dapat berujung pada peringatan,
+          Aturan ini wajib dipatuhi setiap pengguna dan talent. Pelanggaran dapat berujung pada peringatan,
           pembatasan fitur, penangguhan, pemblokiran permanen, dan/atau pelaporan kepada pihak berwenang.
         </p>
         <p className="terms-updated">
@@ -41,8 +43,22 @@ export default function CommunityGuidelinesPage() {
               <li>Data yang diberikan harus <strong>benar dan terkini</strong>. Identitas palsu atau profil yang menyamar sebagai orang lain dilarang.</li>
               <li>Akun tidak boleh dipindahtangankan.</li>
             </ul>
+            <img className="terms-art rules-art" src="/home/rules-intro.webp" alt="" width={250} height={147} loading="lazy" />
           </section>
 
+          <aside className="rules-note" aria-labelledby="rules-note-title">
+            <h2 id="rules-note-title"><ShieldAlert size={20} aria-hidden /> Penting untuk diingat</h2>
+            <ul>
+              <li>PacaRent tempat bertemu, ngobrol, dan atur rencana secara sopan, bukan tempat cari jodoh.</li>
+              <li>Semua pengguna wajib saling menghormati.</li>
+              <li>Jangan melakukan tindakan yang melanggar hukum, merugikan, atau membahayakan pengguna lain.</li>
+              <li>Pelanggaran bisa dikenai sanksi, dari pembatasan sampai penutupan akun.</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+
+      <div className="terms-wide">
           <section id="larangan-mutlak" className="terms-section terms-section-callout">
             <div className="terms-section-heading">
               <span className="terms-section-number">02</span>
@@ -118,6 +134,7 @@ export default function CommunityGuidelinesPage() {
               <li>Pengguna berhak menghentikan pertemuan kapan saja dan <strong>tidak wajib memberi alasan</strong>.</li>
               <li>Jika merasa terancam, hubungi <strong>112</strong> atau kepolisian setempat, lalu laporkan melalui fitur laporan PacaRent.</li>
             </ul>
+            <img className="terms-art rules-art" src="/home/rules-aman.webp" alt="" width={265} height={132} loading="lazy" />
           </section>
 
           <section id="pelaporan" className="terms-section">
@@ -134,7 +151,7 @@ export default function CommunityGuidelinesPage() {
             </ul>
           </section>
 
-          <section id="sanksi" className="terms-section">
+          <section id="sanksi" className="terms-section terms-section-wide">
             <div className="terms-section-heading">
               <span className="terms-section-number">07</span>
               <h2>Sanksi</h2>
@@ -185,6 +202,7 @@ export default function CommunityGuidelinesPage() {
               <li>Setiap pengguna <strong>bertanggung jawab penuh</strong> atas perilaku, komunikasi, dan keputusan pribadinya.</li>
               <li>Aktivitas di luar aplikasi, termasuk setelah pertemuan, berada <strong>di luar kendali PacaRent</strong>. Pengguna wajib mematuhi hukum yang berlaku.</li>
               <li>Pelanggaran yang dilakukan oleh atau terhadap pengguna dalam pertemuan tetap menjadi tanggung jawab pihak yang terlibat, sebagaimana diatur dalam Syarat &amp; Ketentuan.</li>
+              <li>Kalau ada yang bawa perasaan, itu urusan masing-masing. Hal apa pun di luar yang disepakati dan dibahas lewat platform, termasuk tindakan khusus 18+, <strong>bukan tanggung jawab PacaRent</strong>.</li>
             </ul>
           </section>
 
@@ -197,12 +215,12 @@ export default function CommunityGuidelinesPage() {
               <li>Aturan ini dapat diperbarui sewaktu-waktu. Perubahan penting akan diinformasikan melalui aplikasi.</li>
               <li>Dengan terus menggunakan PacaRent setelah pembaruan, pengguna dianggap menyetujui aturan yang berlaku.</li>
             </ul>
+            <img className="terms-art rules-art" src="/home/rules-ubah.webp" alt="" width={240} height={137} loading="lazy" />
             <p className="terms-disclaimer">
               Dokumen ini bukan nasihat hukum. Untuk sengketa serius atau kerugian besar, konsultasikan penasihat
               hukum dan laporkan kepada aparat yang berwenang.
             </p>
           </section>
-        </div>
       </div>
     </article>
   );

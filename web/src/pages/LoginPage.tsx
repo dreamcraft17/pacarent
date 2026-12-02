@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/layout/AuthLayout';
 import { productCopy } from '../copy/productCopy';
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const location = useLocation();
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const from = getAuthRedirect(location.state);
   const c = productCopy.auth;
@@ -61,6 +63,7 @@ export default function LoginPage() {
       title={c.loginAsideTitle}
       lead={c.loginAsideLead}
       bullets={[...c.loginBullets]}
+      art="/home/auth-duo.webp"
     >
       <h2>{c.loginHeading}</h2>
       {otpDestination ? (
@@ -84,22 +87,33 @@ export default function LoginPage() {
       ) : (
       <form className="v3-form" onSubmit={onSubmit}>
         <label htmlFor="login">Email atau nomor HP</label>
-        <input
-          id="login"
-          autoComplete="username"
-          value={loginId}
-          onChange={(e) => setLoginId(e.target.value)}
-          required
-        />
+        <div className="v3-field">
+          <Mail size={18} aria-hidden />
+          <input
+            id="login"
+            placeholder="Email atau nomor HP"
+            autoComplete="username"
+            value={loginId}
+            onChange={(e) => setLoginId(e.target.value)}
+            required
+          />
+        </div>
         <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+        <div className="v3-field">
+          <Lock size={18} aria-hidden />
+          <input
+            id="password"
+            type={showPw ? 'text' : 'password'}
+            placeholder="Password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <button type="button" className="v3-field-toggle" aria-label={showPw ? 'Sembunyikan password' : 'Tampilkan password'} onClick={() => setShowPw((v) => !v)}>
+            {showPw ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+          </button>
+        </div>
         {error && <p className="v3-error">{error}</p>}
         <button type="submit">{c.loginSubmit}</button>
       </form>

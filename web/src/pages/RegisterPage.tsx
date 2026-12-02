@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { CalendarDays, Lock, Mail, MapPin, MessageSquare, Phone, ShieldCheck, User, Users, VenusAndMars } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/layout/AuthLayout';
 import TermsPage from './TermsPage';
@@ -7,6 +8,12 @@ import { api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { getAuthRedirect } from '../auth/authRedirect';
 import { jabodetabekCities } from '../data/jabodetabek-cities';
+
+const CARDS = [
+  { icon: Users, title: '18+ dan profil yang jelas', sub: 'Pilih kota dan ceritain sedikit tentang lo.' },
+  { icon: ShieldCheck, title: 'Aman & nyaman', sub: 'Data lo dijaga, dan aktivitas diawasi sesuai aturan.' },
+  { icon: MessageSquare, title: 'Chat dulu, atur rencana', sub: 'Ketemu pertama? Pilih tempat yang rame dan aman.' },
+];
 
 const MIN_AGE = 18;
 const MIN_PASSWORD_LENGTH = 8;
@@ -135,11 +142,16 @@ export default function RegisterPage() {
       title={c.registerAsideTitle}
       lead={c.registerAsideLead}
       bullets={[...c.registerBullets]}
+      art="/home/auth-duo2.webp"
+      cards={CARDS}
     >
       <h2>{c.registerHeading}</h2>
       <form className="v3-form" onSubmit={register} noValidate>
         <label htmlFor="email">Email</label>
-        <input
+        <div className="v3-field">
+          <Mail size={18} aria-hidden />
+          <input
+          placeholder="Masukkan email kamu"
           id="email"
           ref={fieldRefs.email}
           type="email"
@@ -149,6 +161,7 @@ export default function RegisterPage() {
           aria-invalid={Boolean(fieldErrors.email)}
           aria-describedby={fieldErrors.email ? 'email-error' : undefined}
         />
+        </div>
         {fieldErrors.email && (
           <p id="email-error" className="v3-field-error" role="alert">
             {fieldErrors.email}
@@ -156,15 +169,22 @@ export default function RegisterPage() {
         )}
 
         <label htmlFor="phone">Nomor HP (opsional kalau email udah diisi)</label>
-        <input
+        <div className="v3-field">
+          <Phone size={18} aria-hidden />
+          <input
+          placeholder="08xxxxxxxxxx"
           id="phone"
           autoComplete="tel"
           value={form.phone}
           onChange={(e) => setForm({ ...form, phone: e.target.value })}
         />
+        </div>
 
         <label htmlFor="name">Nama lengkap</label>
-        <input
+        <div className="v3-field">
+          <User size={18} aria-hidden />
+          <input
+          placeholder="Tulis nama lengkap kamu"
           id="name"
           ref={fieldRefs.fullName}
           value={form.fullName}
@@ -172,6 +192,7 @@ export default function RegisterPage() {
           aria-invalid={Boolean(fieldErrors.fullName)}
           aria-describedby={fieldErrors.fullName ? 'name-error' : undefined}
         />
+        </div>
         {fieldErrors.fullName && (
           <p id="name-error" className="v3-field-error" role="alert">
             {fieldErrors.fullName}
@@ -179,7 +200,9 @@ export default function RegisterPage() {
         )}
 
         <label htmlFor="birth">Tanggal lahir</label>
-        <input
+        <div className="v3-field">
+          <CalendarDays size={18} aria-hidden />
+          <input
           id="birth"
           ref={fieldRefs.birthDate}
           type="date"
@@ -189,6 +212,7 @@ export default function RegisterPage() {
           aria-invalid={Boolean(fieldErrors.birthDate)}
           aria-describedby="birth-hint birth-error"
         />
+        </div>
         <p id="birth-hint" className="v3-field-hint">
           Minimal usia {MIN_AGE} tahun.
         </p>
@@ -199,7 +223,9 @@ export default function RegisterPage() {
         )}
 
         <label htmlFor="gender">Jenis kelamin (opsional)</label>
-        <select
+        <div className="v3-field">
+          <VenusAndMars size={18} aria-hidden />
+          <select
           id="gender"
           value={form.gender}
           onChange={(e) => setForm({ ...form, gender: e.target.value })}
@@ -209,9 +235,12 @@ export default function RegisterPage() {
           <option value="Female">Wanita</option>
           <option value="Undisclosed">Tidak mau menyebutkan</option>
         </select>
+        </div>
 
         <label htmlFor="city">Kota (Jabodetabek)</label>
-        <select
+        <div className="v3-field">
+          <MapPin size={18} aria-hidden />
+          <select
           id="city"
           value={form.city}
           onChange={(e) => setForm({ ...form, city: e.target.value })}
@@ -223,10 +252,13 @@ export default function RegisterPage() {
             </option>
           ))}
         </select>
+        </div>
 
         <label htmlFor="pw">Password</label>
-        <div className="v3-password-field">
+        <div className="v3-field v3-password-field">
+          <Lock size={18} aria-hidden />
           <input
+            placeholder="Buat password (minimal 8 karakter)"
             id="pw"
             ref={fieldRefs.password}
             type={showPassword ? 'text' : 'password'}

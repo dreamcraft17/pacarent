@@ -22,8 +22,26 @@ public class PaymentsController(
     IAuditService audit,
     IOptionsMonitor<PacaRentSettings> settings,
     IOptions<DokuSettings> dokuOptions,
-    ILogger<PaymentsController> logger) : ApiControllerBase
+    ILogger<PaymentsController> logger) : ApiControllerBase, Microsoft.AspNetCore.Mvc.Filters.IActionFilter
 {
+    /// <summary>
+    /// PacaRent tidak memproses pembayaran antar pengguna (bukan escrow, bukan perantara).
+    /// Seluruh endpoint ini dimatikan kecuali kill switch LegacyBookingPaymentsEnabled dinyalakan
+    /// (hanya untuk migrasi data lama). Tabel dan kode tetap ada supaya data historis utuh.
+    /// </summary>
+    public void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context)
+    {
+        if (settings.CurrentValue.LegacyBookingPaymentsEnabled) return;
+        context.Result = new ObjectResult(new
+        {
+            code = "payments_disabled",
+            message = "PacaRent tidak memproses pembayaran antar pengguna. Fitur ini sudah dinonaktifkan.",
+        })
+        { StatusCode = StatusCodes.Status410Gone };
+    }
+
+    public void OnActionExecuted(Microsoft.AspNetCore.Mvc.Filters.ActionExecutedContext context) { }
+
     [HttpPost("checkout/{bookingId:guid}")]
     [EnableRateLimiting(RateLimitPolicies.Payment)]
     [Authorize]

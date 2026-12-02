@@ -53,6 +53,9 @@ public class PartnerProfile
     public string ServicesJson { get; set; } = "[]";
     public string ServiceDescription { get; set; } = "";
     public decimal HourlyRate { get; set; }
+    /// <summary>Status ketersediaan: 0 Available, 1 Busy, 2 TemporarilyUnavailable. Jika bukan Available, request baru ditolak.</summary>
+    public int AvailabilityStatus { get; set; }
+    public DateTime? PausedUntil { get; set; }
     public ICollection<PartnerCategory> PartnerCategories { get; set; } = new List<PartnerCategory>();
 }
 
@@ -112,6 +115,14 @@ public class Conversation
     public User Partner { get; set; } = null!;
     /// <summary>LEGACY — pesan sekarang di tabel Messages. Jangan dipakai di kode baru.</summary>
     public string MessagesJson { get; set; } = "[]";
+    /// <summary>0 Pending (chat request), 1 Accepted, 2 Declined. Percakapan lama default Accepted lewat migrasi.</summary>
+    public int RequestStatus { get; set; } = 1;
+    public bool MutedByUser { get; set; }
+    public bool MutedByPartner { get; set; }
+    public bool ArchivedByUser { get; set; }
+    public bool ArchivedByPartner { get; set; }
+    public DateTime? UserReadAt { get; set; }
+    public DateTime? PartnerReadAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
@@ -166,6 +177,8 @@ public class Report
     public ReportTargetType TargetType { get; set; }
     public Guid TargetId { get; set; }
     public string Reason { get; set; } = "";
+    /// <summary>Kategori laporan (lihat ReportCategories). Kosong untuk laporan lama.</summary>
+    public string Category { get; set; } = "";
     public string Description { get; set; } = "";
     public ReportStatus Status { get; set; } = ReportStatus.New;
     public Guid? HandledBy { get; set; }
@@ -252,5 +265,41 @@ public class ProfileView
     public Guid PartnerId { get; set; }
     public User Partner { get; set; } = null!;
     public Guid? ViewerId { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+
+public class FavoriteTalent
+{
+    public Guid UserId { get; set; }
+    public User User { get; set; } = null!;
+    public Guid PartnerId { get; set; }
+    public User Partner { get; set; } = null!;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class UserBlock
+{
+    public Guid BlockerId { get; set; }
+    public User Blocker { get; set; } = null!;
+    public Guid BlockedId { get; set; }
+    public User Blocked { get; set; } = null!;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Foto galeri talent. Bytes sudah dibersihkan dari metadata (EXIF dll) sebelum disimpan.</summary>
+public class GalleryPhoto
+{
+    public Guid Id { get; set; }
+    public Guid PartnerId { get; set; }
+    public User Partner { get; set; } = null!;
+    public byte[] Data { get; set; } = Array.Empty<byte>();
+    public string ContentType { get; set; } = "";
+    public long SizeBytes { get; set; }
+    public int SortOrder { get; set; }
+    public bool IsPrimary { get; set; }
+    /// <summary>0 Pending, 1 Approved, 2 Rejected (moderasi admin).</summary>
+    public int ModerationStatus { get; set; }
+    public string? ModerationNote { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

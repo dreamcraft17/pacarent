@@ -75,6 +75,7 @@ export default function ProfilePage() {
           <h1>Kasih sedikit vibe biar nggak terasa random.</h1>
           <p className="v3-page-dek">Orang biasanya lihat foto dulu, lalu cari konteks. Isi yang nyaman lo bagi—sisanya bisa nyusul.</p>
         </div>
+        <img className="page-hero-art" src="/home/profile-hero.webp" alt="" width={400} height={220} />
         <div className="profile-completion" aria-label="Status profil">
           <span className="profile-completion-dot" aria-hidden />
           <span>{form.fullName && form.city && form.photoUrl ? 'Profil lo siap dilihat' : 'Profil lo masih bisa dipercantik'}</span>
@@ -104,7 +105,7 @@ export default function ProfilePage() {
             <div className="profile-preview-body">
               <div className="profile-chip-row">
                 <span className="profile-chip profile-chip--accent">Akun aktif</span>
-                <span className="profile-chip">Booking jelas</span>
+                <span className="profile-chip">Siap ngobrol</span>
               </div>
               <p>Profil yang terasa nyata bikin ngobrol dan ketemu jadi lebih nyaman dari awal.</p>
             </div>

@@ -1,8 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { CalendarDays, ShieldCheck, TrendingUp } from 'lucide-react';
 import { api } from '../api/client';
-import PageShell from '../components/layout/PageShell';
 import Panel from '../components/layout/Panel';
 import { productCopy } from '../copy/productCopy';
+
+const PERKS = [
+  { icon: CalendarDays, title: 'Atur waktu dengan fleksibel', sub: 'Jadi talent sesuai ritme dan kesibukan lo. Ambil kesempatan yang cocok buat lo.' },
+  { icon: ShieldCheck, title: 'Aman dan termoderasi', sub: 'Ada sistem verifikasi, panduan komunitas, dan tim moderasi untuk jaga kenyamanan lo.' },
+  { icon: TrendingUp, title: 'Lebih banyak kesempatan', sub: 'Kenalan dengan banyak orang baru, perluas relasi, dan dapatkan peluang seru lainnya di PacaRent.' },
+];
 
 export default function PartnerApplyPage() {
   const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
@@ -56,15 +63,26 @@ export default function PartnerApplyPage() {
   };
 
   return (
-    <PageShell
-      title={productCopy.companionApply.title}
-      dek={productCopy.companionApply.dek}
-      width="narrow"
-    >
+    <div className="v3-page v3-page--wide talent-apply">
+      <aside className="talent-apply-left">
+        <p className="v3-kicker">Jadi bagian dari PacaRent</p>
+        <h1>{productCopy.companionApply.title}</h1>
+        <p className="v3-page-dek">{productCopy.companionApply.dek}</p>
+        <img className="talent-apply-art" src="/home/talent-hero.webp" alt="" width={512} height={410} />
+        <ul className="talent-apply-perks">
+          {PERKS.map(({ icon: Icon, title, sub }) => (
+            <li key={title}>
+              <span aria-hidden><Icon size={20} /></span>
+              <div><strong>{title}</strong><p>{sub}</p></div>
+            </li>
+          ))}
+        </ul>
+        <p className="v3-muted">Baca dulu <Link to="/aturan">aturan komunitas</Link> ya.</p>
+      </aside>
       <Panel>
         <form className="v3-form" onSubmit={submit}>
           <label>Bio</label>
-          <textarea value={bio} onChange={(e) => setBio(e.target.value)} required />
+          <textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Ceritain tentang diri lo, vibe, minat, dan gaya ngobrol lo di sini..." required />
           <div className="v3-deal-note">
             <strong>Bikin orang gampang merasa cocok</strong>
             <p>Tulis bio yang jujur, pilih layanan yang lo bisa, lalu biar orang tahu enaknya ngajak lo ngapain.</p>
@@ -93,10 +111,10 @@ export default function PartnerApplyPage() {
               required
             />
           )}
-          <button type="submit">Bikin profil pacar sewaan</button>
+          <button type="submit">Bikin profil talent</button>
         </form>
         {msg && <p className="v3-muted">{msg}</p>}
       </Panel>
-    </PageShell>
+    </div>
   );
 }

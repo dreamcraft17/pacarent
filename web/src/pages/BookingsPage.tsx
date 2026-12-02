@@ -8,35 +8,35 @@ import { productCopy } from '../copy/productCopy';
 import { useAuth } from '../auth/AuthContext';
 import { waShareLink } from '../lib/whatsapp';
 
-const TIMELINE_LABELS = ['Diajukan', 'Diterima', 'Siap jalan', 'Selesai'] as const;
+// Lifecycle Janji Temu (appointmentStatus dari API): Requested, Accepted, Declined, Cancelled, Completed, Expired, NoShowReported.
+const TIMELINE_LABELS = ['Diajukan', 'Diterima', 'Selesai'] as const;
 const FLOW_STEP: Record<string, number> = {
+  requested: 0,
   pendingpartner: 0,
   accepted: 1,
-  paid: 2,
-  inprogress: 2,
-  completed: 3,
+  completed: 2,
 };
 
 const STATUS_LABELS: Record<string, string> = {
-  pendingpartner: 'Diajukan',
+  requested: 'Menunggu jawaban',
+  pendingpartner: 'Menunggu jawaban',
   accepted: 'Diterima',
-  paid: 'Siap jalan',
-  inprogress: 'Berlangsung',
   completed: 'Selesai',
+  declined: 'Ditolak',
   cancelled: 'Dibatalkan',
-  refunded: 'Direfund',
-  disputed: 'Dalam peninjauan',
+  expired: 'Kedaluwarsa',
+  noshowreported: 'Laporan tidak datang',
 };
 
 const STATUS_ICONS: Record<string, string> = {
+  requested: '🕐',
   pendingpartner: '🕐',
   accepted: '✅',
-  paid: '✅',
-  inprogress: '🟢',
   completed: '🎉',
+  declined: '✕',
   cancelled: '✕',
-  refunded: '↩️',
-  disputed: '⚠️',
+  expired: '⌛',
+  noshowreported: '⚠️',
 };
 
 const CHAT_STARTERS = productCopy.chat.starters;
@@ -57,7 +57,7 @@ function statusIcon(status: string) {
 function BookingTimeline({ status }: { status: string }) {
   const active = statusIndex(status);
   return (
-    <ol className="timeline" aria-label="Progress booking">
+    <ol className="timeline" aria-label="Progress janji temu">
       {TIMELINE_LABELS.map((label, i) => {
         const state = active < 0 ? 'upcoming' : i < active ? 'done' : i === active ? 'current' : 'upcoming';
         return (
@@ -74,6 +74,7 @@ function BookingTimeline({ status }: { status: string }) {
 type Booking = {
   id: string;
   status: string;
+  appointmentStatus?: string;
   scheduledAt: string;
   meetingLocation: string;
   partnerId: string;
@@ -101,8 +102,8 @@ export default function BookingsPage() {
   const [chatDrafts, setChatDrafts] = useState<Record<string, string>>({});
   const [chatSending, setChatSending] = useState<Record<string, boolean>>({});
 
+
   const [searchParams, setSearchParams] = useSearchParams();
-  const [paymentsEnabled, setPaymentsEnabled] = useState(false);
 
   // API returns both sides by default; this page shows one side based on the account role.
   const load = () =>
@@ -115,30 +116,13 @@ export default function BookingsPage() {
     api<{
       emergencyHelpUrl: string;
       emergencyHelpLabel: string;
-      paymentsEnabled?: boolean;
     }>('/api/v1/config/public').then((cfg) => {
       setEmergency({
         emergencyHelpUrl: cfg.emergencyHelpUrl,
         emergencyHelpLabel: cfg.emergencyHelpLabel,
       });
-      setPaymentsEnabled(cfg.paymentsEnabled === true);
     });
   }, []);
-
-  useEffect(() => {
-    if (!paymentsEnabled) return;
-    const fromDoku = searchParams.get('from') === 'doku';
-    const bookingId = searchParams.get('bookingId');
-    if (!fromDoku || !bookingId) return;
-    api<{ status: string }>(`/api/v1/payments/sync/${bookingId}`, { method: 'POST' })
-      .then(() => load())
-      .finally(() => {
-        const next = new URLSearchParams(searchParams);
-        next.delete('from');
-        next.delete('bookingId');
-        setSearchParams(next, { replace: true });
-      });
-  }, [paymentsEnabled, searchParams, setSearchParams]);
 
   useEffect(() => {
     if (me?.role === 'Partner') return;
@@ -161,7 +145,7 @@ export default function BookingsPage() {
       alert(productCopy.booking.shareNoContact);
       return;
     }
-    const partnerName = partnerNames[b.partnerId] || 'pacar sewaan';
+    const partnerName = partnerNames[b.partnerId] || 'talent';
     const when = new Date(b.scheduledAt).toLocaleString('id-ID');
     const message = productCopy.booking.shareMessage(partnerName, when, b.meetingLocation);
     const link = waShareLink(phone, message);
@@ -279,12 +263,15 @@ export default function BookingsPage() {
   };
 
   const isPartner = me?.role === 'Partner';
+  const stateOf = (b: Booking) => (b.appointmentStatus ?? b.status).toLowerCase();
+  const isPast = (b: Booking) => new Date(b.scheduledAt).getTime() <= Date.now();
+  const isOpenState = (b: Booking) => ['requested', 'pendingpartner', 'accepted'].includes(stateOf(b));
 
   return (
     <PageShell
       width="content"
       title={productCopy.booking.pageTitle}
-      dek={paymentsEnabled ? productCopy.booking.pageDekPay : productCopy.booking.pageDekEarly}
+      dek={productCopy.booking.pageDekEarly}
     >
       <div className="v3-booking-toolbar">
         {emergency && (
@@ -295,7 +282,7 @@ export default function BookingsPage() {
         <div className="v3-booking-tiles" aria-label="Akses booking dan chat">
           <Link className="v3-action-tile v3-action-tile--primary" to="/bookings">
             <span className="v3-action-tile-icon" aria-hidden="true">🗓️</span>
-            <span>Jadwal gue</span>
+            <span>Janji temu gue</span>
           </Link>
           <Link className="v3-action-tile" to="/chat">
             <span className="v3-action-tile-icon" aria-hidden="true">💬</span>
@@ -316,10 +303,10 @@ export default function BookingsPage() {
       )}
 
       {items.map((b) => (
-        <Panel key={b.id} className={`v3-booking-card status-${b.status.toLowerCase()}`}>
+        <Panel key={b.id} className={`v3-booking-card status-${stateOf(b)}`}>
           <div className="v3-booking-card-head">
             <span className="v3-booking-status">
-              <span aria-hidden="true">{statusIcon(b.status)}</span> {statusLabel(b.status)}
+              <span aria-hidden="true">{statusIcon(stateOf(b))}</span> {statusLabel(stateOf(b))}
             </span>
             {b.isPriorityBooking && <span className="v3-booking-priority">⭐ Prioritas</span>}
             <span className="v3-booking-date">{new Date(b.scheduledAt).toLocaleString('id-ID')}</span>
@@ -334,13 +321,13 @@ export default function BookingsPage() {
               </span>
             </div>
           )}
-          <BookingTimeline status={b.status} />
+          <BookingTimeline status={stateOf(b)} />
           <p className="v3-booking-location">
             <span aria-hidden="true">📍</span> {b.meetingLocation}
           </p>
-          <p className="v3-booking-note">Ajakan jadwal udah kekirim. Lanjut ngobrol di chat buat rapihin detailnya.</p>
+          <p className="v3-booking-note">Ajakan udah kekirim. Lanjut ngobrol di chat buat rapihin rencananya bareng.</p>
           <div className="v3-btn-row">
-            {isPartner && (b.status === 'PendingPartner' || b.status === 'pendingPartner') && (
+            {isPartner && ['requested', 'pendingpartner'].includes(stateOf(b)) && (
               <>
                 <button type="button" className="v3-btn-primary" style={{ width: 'auto' }} onClick={() => act(b.id, 'accept')}>
                   Terima
@@ -353,25 +340,29 @@ export default function BookingsPage() {
               <button type="button" className="v3-btn-secondary" onClick={() => toggleChat(b.id)}>
               {chatOpen[b.id] ? 'Tutup chat' : 'Buka chat'}
             </button>
-            {(b.status === 'InProgress' ||
-              b.status === 'inProgress' ||
-              b.status === 'Paid' ||
-              b.status === 'paid') && (
-              <button type="button" className="v3-btn-secondary" onClick={() => act(b.id, 'complete')}>
-                Tandai selesai
-              </button>
+            {stateOf(b) === 'accepted' && isPast(b) && (
+              <>
+                <button type="button" className="v3-btn-secondary" onClick={() => act(b.id, 'complete')}>
+                  Tandai selesai
+                </button>
+                <button type="button" className="v3-btn-secondary" onClick={() => act(b.id, 'no-show')}>
+                  Dia tidak datang
+                </button>
+              </>
             )}
             {!isPartner &&
-              ['accepted', 'paid', 'inprogress'].includes(b.status.toLowerCase()) && (
+              stateOf(b) === 'accepted' && (
                 <button type="button" className="v3-btn-secondary" onClick={() => shareBooking(b)}>
                   {productCopy.booking.shareCta}
                 </button>
               )}
           </div>
           <div className="v3-booking-quiet-actions">
-            <button type="button" className="v3-btn-quiet" onClick={() => act(b.id, 'cancel')}>
-              Batalkan
-            </button>
+            {isOpenState(b) && (
+              <button type="button" className="v3-btn-quiet" onClick={() => act(b.id, 'cancel')}>
+                Batalkan
+              </button>
+            )}
             <button
               type="button"
               className="v3-btn-quiet is-danger"
@@ -447,7 +438,7 @@ export default function BookingsPage() {
               </div>
             </div>
           )}
-          {(b.status === 'Completed' || b.status === 'completed') && (
+          {stateOf(b) === 'completed' && (
             <div className="v3-form" style={{ marginTop: '1rem' }}>
               <p className="v3-muted">Beri ulasan (1x per pihak)</p>
               <label htmlFor={`review-booking-${b.id}`}>Booking ID</label>

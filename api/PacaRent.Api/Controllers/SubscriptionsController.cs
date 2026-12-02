@@ -19,8 +19,21 @@ namespace PacaRent.Api.Controllers;
 [Route("api/v1/subscriptions")]
 public class SubscriptionsController(
     PacaRentDbContext db,
-    IOptions<DokuSettings> dokuOptions) : ApiControllerBase
+    IOptions<DokuSettings> dokuOptions,
+    IOptionsMonitor<PacaRentSettings> pacaSettings) : ApiControllerBase
 {
+    private decimal Price(SubscriptionTier t) =>
+        pacaSettings.CurrentValue.PlanPricesIdr.TryGetValue(t.ToString(), out var v) ? v : 0m;
+
+    private bool MembershipOpen =>
+        !pacaSettings.CurrentValue.EarlyAccessEnabled && pacaSettings.CurrentValue.MembershipCheckoutEnabled;
+
+    private bool BoostOpen =>
+        !pacaSettings.CurrentValue.EarlyAccessEnabled && pacaSettings.CurrentValue.BoostCheckoutEnabled;
+
+    private IActionResult Disabled(string what) => StatusCode(StatusCodes.Status403Forbidden, new ApiError(
+        "checkout_disabled", $"{what} belum dibuka. PacaRent masih Early Access."));
+
     [HttpGet("plans")]
     [AllowAnonymous]
     public IActionResult Plans() => Ok(new[]
@@ -28,8 +41,8 @@ public class SubscriptionsController(
         new SubscriptionPlanDto(
             SubscriptionTier.Free.ToString(),
             "Gratis",
-            "Coba dulu — booking dasar",
-            [$"Jelajahi profil", $"Maksimal {BusinessRules.FreeTierActiveBookingCap} booking aktif", "Filter kota & kategori"],
+            "Coba dulu — fitur dasar",
+            [$"Jelajahi profil", $"Maksimal {BusinessRules.FreeTierActiveBookingCap} janji temu aktif", "Filter kota & kategori"],
             0m,
             "Selamanya gratis",
             "Customer"),
@@ -37,25 +50,25 @@ public class SubscriptionsController(
             SubscriptionTier.Plus.ToString(),
             "Plus",
             "Minus one fix, tanpa batas",
-            ["Booking aktif unlimited", "Semua fitur Gratis", "Badge Plus"],
-            BusinessRules.PlusMonthlyPriceIdr,
-            "TBD — harga uji coba",
+            ["Janji temu aktif unlimited", "Semua fitur Gratis", "Badge Plus"],
+            Price(SubscriptionTier.Plus),
+            "Harga diumumkan saat dibuka",
             "Customer"),
         new SubscriptionPlanDto(
             SubscriptionTier.Pro.ToString(),
             "Pro",
-            "Booking kamu diprioritaskan",
-            ["Semua fitur Plus", "Badge Prioritas di booking", "Notifikasi diprioritaskan ke mitra"],
-            BusinessRules.ProMonthlyPriceIdr,
-            "TBD — harga uji coba",
+            "Request kamu lebih kelihatan",
+            ["Semua fitur Plus", "Prioritas di daftar request", "Notifikasi diprioritaskan ke talent"],
+            Price(SubscriptionTier.Pro),
+            "Harga diumumkan saat dibuka",
             "Customer"),
         new SubscriptionPlanDto(
             SubscriptionTier.PendampingPro.ToString(),
             "Pendamping Pro",
-            "Muncul pas kondangan season",
-            ["Boost listing 24 jam (1×/bulan)", "Badge Verified+", "Stats agregat (jumlah view profil)"],
-            BusinessRules.PendampingProMonthlyPriceIdr,
-            "TBD — harga uji coba",
+            "Profil lebih sering muncul",
+            ["Boost listing 24 jam (1×/bulan)", "Stats agregat (jumlah view profil)"],
+            Price(SubscriptionTier.PendampingPro),
+            "Harga diumumkan saat dibuka",
             "Partner"),
     });
 
@@ -86,6 +99,7 @@ public class SubscriptionsController(
     [Authorize]
     public async Task<IActionResult> Checkout([FromBody] SubscribeRequest req, CancellationToken ct)
     {
+        if (!MembershipOpen) return Disabled("Checkout membership");
         var userId = CurrentUserId;
         if (userId is null) return UnauthorizedError();
         if (!Enum.TryParse<SubscriptionTier>(req.Tier, true, out var tier) || tier == SubscriptionTier.Free)
@@ -149,7 +163,7 @@ public class SubscriptionsController(
         {
             subscriptionId = subscription.Id,
             tier = tier.ToString(),
-            priceIdr = BusinessRules.MonthlyPriceIdr(tier),
+            priceIdr = Price(tier),
             useMock = dokuOptions.Value.UseSandboxMock,
         });
     }
@@ -161,6 +175,7 @@ public class SubscriptionsController(
     [Authorize]
     public async Task<IActionResult> MockComplete(Guid subscriptionId, CancellationToken ct)
     {
+        if (!MembershipOpen) return Disabled("Checkout membership");
         if (!dokuOptions.Value.UseSandboxMock)
         {
             return NotFoundError("mock_disabled", "Mock payment hanya saat Doku__UseSandboxMock=true.");
@@ -226,6 +241,7 @@ public class SubscriptionsController(
     [Authorize]
     public async Task<IActionResult> Boost(CancellationToken ct)
     {
+        if (!BoostOpen) return Disabled("Boost profil");
         var userId = CurrentUserId;
         if (userId is null) return UnauthorizedError();
 

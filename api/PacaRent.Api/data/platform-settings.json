@@ -1,1 +1,6 @@
-{}
+{
+  "PacaRent": {
+    "SkipRegistrationOtp": true,
+    "SkipBookingPayment": true
+  }
+}

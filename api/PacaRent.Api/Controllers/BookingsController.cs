@@ -60,7 +60,6 @@ public class BookingsController(
         var total = await q.CountAsync(ct);
         var items = await q
             .Include(b => b.Category)
-            .Include(b => b.Payment)
             .OrderByDescending(b => b.CreatedAt)
             .Skip(skip)
             .Take(take)
@@ -76,7 +75,6 @@ public class BookingsController(
         var userId = CurrentUserId;
         var booking = await db.Bookings.AsNoTracking()
             .Include(b => b.Category)
-            .Include(b => b.Payment)
             .FirstOrDefaultAsync(b => b.Id == id, ct);
         if (booking is null) return NotFoundError("booking_not_found", "Booking tidak ditemukan.");
         if (booking.UserId != userId && booking.PartnerId != userId) return ForbiddenError();
@@ -122,6 +120,16 @@ public class BookingsController(
             return BadRequest(new ApiError("partner_unavailable", "Mitra tidak tersedia."));
         }
 
+        if (await db.IsBlockedBetweenAsync(userId.Value, req.PartnerId, ct))
+        {
+            return StatusCode(403, new ApiError("blocked", "Tidak bisa mengajukan janji temu ke pengguna ini."));
+        }
+
+        if (!AvailabilityRules.AcceptsRequests(partner.PartnerProfile.AvailabilityStatus, partner.PartnerProfile.PausedUntil, now))
+        {
+            return Conflict(new ApiError("partner_not_accepting", "Talent ini lagi tidak menerima request."));
+        }
+
         var category = await db.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.Id == req.CategoryId && c.IsActive, ct);
         if (category is null || partner.PartnerProfile.PartnerCategories.All(pc => pc.CategoryId != req.CategoryId))
         {
@@ -131,13 +139,27 @@ public class BookingsController(
         var subscription = await db.GetEntitledSubscriptionAsync(userId.Value, now, ct);
         var tier = BusinessRules.EffectiveTier(subscription, now);
         var activeCount = await db.Bookings.CountAsync(
-            b => b.UserId == userId && BusinessRules.ActiveBookingStatuses.Contains(b.Status), ct);
+            b => b.UserId == userId && AppointmentLifecycle.SlotHolding.Contains(b.Status), ct);
         var cap = BusinessRules.GetActiveBookingCap(tier);
         if (activeCount >= cap)
         {
             return Conflict(new ApiError(
                 "booking_cap_reached",
                 $"Kamu sudah punya {cap} booking aktif di paket Gratis. Upgrade ke Plus di halaman Membership untuk booking unlimited."));
+        }
+
+        // Cegah janji temu bertabrakan, baik di sisi talent maupun di sisi customer.
+        var windowStart = scheduledAt.AddHours(-AppointmentLifecycle.MaxDurationHours);
+        var windowEnd = scheduledAt.AddHours(req.DurationHours);
+        var nearby = await db.Bookings.AsNoTracking()
+            .Where(b => (b.PartnerId == req.PartnerId || b.UserId == userId || b.PartnerId == userId)
+                        && AppointmentLifecycle.SlotHolding.Contains(b.Status)
+                        && b.ScheduledAt >= windowStart && b.ScheduledAt < windowEnd)
+            .Select(b => new { b.PartnerId, b.UserId, b.ScheduledAt, b.DurationHours })
+            .ToListAsync(ct);
+        if (nearby.Any(b => AppointmentLifecycle.Overlaps(scheduledAt, req.DurationHours, b.ScheduledAt, b.DurationHours)))
+        {
+            return Conflict(new ApiError("slot_taken", "Jadwal itu bentrok dengan janji temu lain. Coba pilih jam yang berbeda."));
         }
 
         var booking = new Booking
@@ -158,7 +180,7 @@ public class BookingsController(
         };
         db.Bookings.Add(booking);
         await db.SaveChangesAsync(ct);
-        await notify.NotifyAsync(req.PartnerId, NotificationType.Booking, "Booking baru", "Anda menerima permintaan booking baru.", ct);
+        await notify.NotifyAsync(req.PartnerId, NotificationType.Booking, "Request janji temu baru", "Ada yang ngajak janji temu. Cek dan jawab dalam 2 jam ya.", ct);
         await audit.LogAsync(userId, "create_booking", "booking", booking.Id.ToString(), null, ct);
 
         booking.Category = category;
@@ -240,30 +262,22 @@ public class BookingsController(
         var booking = await LoadBookingAsync(id, ct);
         if (booking is null) return NotFoundError("booking_not_found", "Booking tidak ditemukan.");
         if (booking.PartnerId != userId) return ForbiddenError("Hanya pendamping yang bisa menerima booking.");
-        if (!BusinessRules.CanTransition(booking.Status, BookingStatus.Accepted))
+        if (!AppointmentLifecycle.CanTransition(booking.Status, BookingStatus.Accepted))
         {
             return InvalidStatus(booking);
         }
 
         if (booking.ScheduledAt <= now)
         {
-            return ConflictError("booking_expired", "Jadwal booking sudah lewat.");
+            return ConflictError("booking_expired", "Jadwal janji temu sudah lewat.");
         }
 
-        if (req?.TotalAmount is { } amount)
-        {
-            if (amount <= 0 || amount > BusinessRules.MaxBookingAmountIdr)
-            {
-                return BadRequestError("amount_invalid", "Nominal harus lebih dari 0.");
-            }
-
-            booking.TotalAmount = decimal.Round(amount, 0, MidpointRounding.AwayFromZero);
-        }
-
-        booking.Status = settings.CurrentValue.SkipBookingPayment ? BookingStatus.Paid : BookingStatus.Accepted;
+        // req (termasuk totalAmount lama) sengaja diabaikan: PacaRent tidak mengatur harga.
+        _ = req;
+        booking.Status = BookingStatus.Accepted;
         await db.SaveChangesAsync(ct);
-        await notify.NotifyAsync(booking.UserId, NotificationType.Booking, "Request diterima", "Pendamping menerima request kamu. Lanjutkan chat untuk merapikan detailnya.", ct);
-        await audit.LogAsync(userId, "accept_booking", "booking", id.ToString(), new { booking.TotalAmount }, ct);
+        await notify.NotifyAsync(booking.UserId, NotificationType.Booking, "Janji temu diterima", "Talent menerima ajakan kamu. Lanjut chat buat rapiin detailnya.", ct);
+        await audit.LogAsync(userId, "accept_booking", "booking", id.ToString(), null, ct);
         return Ok(booking.ToDto());
     }
 
@@ -281,10 +295,10 @@ public class BookingsController(
             return InvalidStatus(booking);
         }
 
-        booking.Status = BookingStatus.Cancelled;
+        booking.Status = BookingStatus.Declined;
         await db.SaveChangesAsync(ct);
-        await notify.NotifyAsync(booking.UserId, NotificationType.Booking, "Booking ditolak", "Mitra menolak booking.", ct);
-        await audit.LogAsync(userId, "reject_booking", "booking", id.ToString(), null, ct);
+        await notify.NotifyAsync(booking.UserId, NotificationType.Booking, "Janji temu ditolak", "Talent belum bisa untuk jadwal ini. Coba waktu lain atau talent lain.", ct);
+        await audit.LogAsync(userId, "decline_appointment", "booking", id.ToString(), null, ct);
         return Ok(booking.ToDto());
     }
 
@@ -298,29 +312,23 @@ public class BookingsController(
         if (booking is null) return NotFoundError("booking_not_found", "Booking tidak ditemukan.");
         if (booking.UserId != userId && booking.PartnerId != userId) return ForbiddenError();
 
-        var actorIsPartner = booking.PartnerId == userId;
-        if (!BusinessRules.CanComplete(booking, actorIsPartner, now))
+        if (!AppointmentLifecycle.CanTransition(booking.Status, BookingStatus.Completed))
         {
-            return actorIsPartner && booking.Status is BookingStatus.Paid or BookingStatus.InProgress
-                ? ConflictError("too_early", "Pendamping baru bisa menandai selesai setelah jadwal berakhir.")
-                : InvalidStatus(booking);
+            return InvalidStatus(booking);
         }
 
-        if (booking.Status == BookingStatus.Paid)
+        if (!AppointmentLifecycle.CanComplete(booking, now))
         {
-            booking.Status = BookingStatus.InProgress; // Paid → InProgress → Completed
+            return ConflictError("too_early", "Janji temu baru bisa ditandai selesai setelah jadwalnya mulai.");
         }
 
         booking.Status = BookingStatus.Completed;
         booking.CompletedAt = now;
-        booking.ClaimDeadline = now.AddHours(BusinessRules.ClaimWindowHours);
-        // Held funds are released by the background job once the claim window passes
-        // (unless someone opens a dispute first).
 
         await db.SaveChangesAsync(ct);
-        await notify.NotifyAsync(booking.PartnerId, NotificationType.Booking, "Layanan selesai", "Booking ditandai selesai.", ct);
-        await notify.NotifyAsync(booking.UserId, NotificationType.Booking, "Layanan selesai", "Terima kasih. Silakan beri ulasan.", ct);
-        await audit.LogAsync(userId, "complete_booking", "booking", id.ToString(), null, ct);
+        var other = booking.PartnerId == userId ? booking.UserId : booking.PartnerId;
+        await notify.NotifyAsync(other, NotificationType.Booking, "Janji temu selesai", "Janji temu ditandai selesai. Customer bisa kasih ulasan.", ct);
+        await audit.LogAsync(userId, "complete_appointment", "booking", id.ToString(), null, ct);
         return Ok(new
         {
             booking = booking.ToDto(),
@@ -333,42 +341,30 @@ public class BookingsController(
     public async Task<IActionResult> Cancel(Guid id, CancellationToken ct)
     {
         var userId = CurrentUserId;
-        var now = DateTime.UtcNow;
         var booking = await LoadBookingAsync(id, ct);
         if (booking is null) return NotFoundError("booking_not_found", "Booking tidak ditemukan.");
         if (booking.UserId != userId && booking.PartnerId != userId) return ForbiddenError();
 
-        var cancelledByPartner = booking.PartnerId == userId;
-        var outcome = BusinessRules.DecideCancellation(booking, cancelledByPartner, now);
-        if (outcome is null)
+        if (!AppointmentLifecycle.CanCancel(booking))
         {
             return ConflictError("cannot_cancel",
-                "Booking ini sudah tidak bisa dibatalkan. Kalau ada masalah, buka dispute.",
-                new { status = booking.Status });
+                "Janji temu ini sudah tidak bisa dibatalkan. Kalau ada masalah, laporkan lewat Pusat Keamanan.",
+                new { status = AppointmentLifecycle.ApiName(booking.Status) });
         }
 
-        booking.Status = outcome.BookingStatus;
-        if (booking.Payment is not null && outcome.PaymentStatus is { } paymentStatus)
-        {
-            booking.Payment.Status = paymentStatus;
-            if (paymentStatus == PaymentStatus.Released)
-            {
-                booking.Payment.ReleasedAt = now;
-            }
-        }
-
+        var cancelledByPartner = booking.PartnerId == userId;
+        booking.Status = BookingStatus.Cancelled;
         await db.SaveChangesAsync(ct);
         var otherParty = cancelledByPartner ? booking.UserId : booking.PartnerId;
-        await notify.NotifyAsync(otherParty, NotificationType.Booking, "Booking dibatalkan", "Booking kamu dibatalkan oleh pihak lain.", ct);
-        await audit.LogAsync(userId, "cancel_booking", "booking", id.ToString(),
-            new { outcome.RefundPercent, cancelledByPartner, paymentStatus = outcome.PaymentStatus }, ct);
-        return Ok(new { booking = booking.ToDto(), refundPercent = outcome.RefundPercent });
+        await notify.NotifyAsync(otherParty, NotificationType.Booking, "Janji temu dibatalkan", "Janji temu kamu dibatalkan oleh pihak lain.", ct);
+        await audit.LogAsync(userId, "cancel_appointment", "booking", id.ToString(), new { cancelledByPartner }, ct);
+        return Ok(new { booking = booking.ToDto() });
     }
 
-    /// <summary>Opens a dispute — freezes the auto-release of held funds until an admin resolves it.</summary>
-    [HttpPost("{id:guid}/dispute")]
+    /// <summary>Lapor pihak lain tidak datang. Hanya setelah jadwal + toleransi 30 menit. Admin menerima laporan untuk ditinjau.</summary>
+    [HttpPost("{id:guid}/no-show")]
     [EnableRateLimiting(RateLimitPolicies.Write)]
-    public async Task<IActionResult> Dispute(Guid id, [FromBody] DisputeBookingRequest req, CancellationToken ct)
+    public async Task<IActionResult> ReportNoShow(Guid id, [FromBody] DisputeBookingRequest req, CancellationToken ct)
     {
         var userId = CurrentUserId;
         if (userId is null) return UnauthorizedError();
@@ -376,46 +372,47 @@ public class BookingsController(
         var booking = await LoadBookingAsync(id, ct);
         if (booking is null) return NotFoundError("booking_not_found", "Booking tidak ditemukan.");
         if (booking.UserId != userId && booking.PartnerId != userId) return ForbiddenError();
-        if (!BusinessRules.CanDispute(booking, now))
+        if (!AppointmentLifecycle.CanTransition(booking.Status, BookingStatus.NoShowReported))
         {
             return InvalidStatus(booking);
         }
 
-        booking.Status = BookingStatus.Disputed;
+        if (!AppointmentLifecycle.CanReportNoShow(booking, now))
+        {
+            return ConflictError("too_early", "Laporan tidak datang baru bisa dikirim 30 menit setelah jadwal.");
+        }
+
+        booking.Status = BookingStatus.NoShowReported;
         db.Reports.Add(new Report
         {
             Id = Guid.NewGuid(),
             ReporterId = userId.Value,
             TargetType = ReportTargetType.Booking,
             TargetId = booking.Id,
-            Reason = "dispute",
-            Description = req.Reason.Trim(),
+            Reason = "no_show",
+            Description = (req.Reason ?? "").Trim(),
             Status = ReportStatus.New,
         });
         await db.SaveChangesAsync(ct);
 
-        await db.NotifyAdminsAsync(notify, NotificationType.Report, "Dispute booking", $"Booking {booking.Id} di-dispute.", ct);
+        await db.NotifyAdminsAsync(notify, NotificationType.Report, "Laporan tidak datang", $"Janji temu {booking.Id} dilaporkan tidak datang.", ct);
         var otherParty = booking.UserId == userId ? booking.PartnerId : booking.UserId;
-        await notify.NotifyAsync(otherParty, NotificationType.Booking, "Booking dalam peninjauan", "Ada laporan untuk booking ini. Tim kami akan meninjau.", ct);
-        await audit.LogAsync(userId, "dispute_booking", "booking", id.ToString(), null, ct);
+        await notify.NotifyAsync(otherParty, NotificationType.Booking, "Janji temu dilaporkan", "Ada laporan tidak datang untuk janji temu ini. Tim kami akan meninjau.", ct);
+        await audit.LogAsync(userId, "report_no_show", "booking", id.ToString(), null, ct);
         return Ok(booking.ToDto());
     }
 
-    [HttpGet("policy/cancellation")]
-    [AllowAnonymous]
-    public IActionResult CancellationPolicy() => Ok(new
-    {
-        rules = new[] { 48, 24, 12, 0 }
-            .Select(h => new { hoursBefore = h, refundPercent = BusinessRules.RefundPercentBeforeStart(h) }),
-        partnerCancellationRefundPercent = 100,
-    });
+    /// <summary>Alias lama untuk /no-show (klien lama). Perilaku sama.</summary>
+    [HttpPost("{id:guid}/dispute")]
+    [EnableRateLimiting(RateLimitPolicies.Write)]
+    public Task<IActionResult> Dispute(Guid id, [FromBody] DisputeBookingRequest req, CancellationToken ct) =>
+        ReportNoShow(id, req, ct);
 
     private Task<Booking?> LoadBookingAsync(Guid id, CancellationToken ct) =>
         db.Bookings
             .Include(b => b.Category)
-            .Include(b => b.Payment)
             .FirstOrDefaultAsync(b => b.Id == id, ct);
 
     private ObjectResult InvalidStatus(Booking booking) =>
-        ConflictError("invalid_status", "Status booking tidak valid untuk aksi ini.", new { status = booking.Status });
+        ConflictError("invalid_status", "Status booking tidak valid untuk aksi ini.", new { status = AppointmentLifecycle.ApiName(booking.Status) });
 }

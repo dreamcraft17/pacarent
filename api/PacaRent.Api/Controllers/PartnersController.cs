@@ -6,6 +6,7 @@ using PacaRent.Api.Extensions;
 using PacaRent.Api.Models;
 using PacaRent.Core.Entities;
 using PacaRent.Core.Enums;
+using PacaRent.Core.Rules;
 using PacaRent.Infra.Data;
 using PacaRent.Infra.Services;
 
@@ -47,6 +48,13 @@ public class PartnersController(
             .Where(u => u.Role == UserRole.Partner && u.Status == UserStatus.Active)
             .Where(u => u.Profile != null && u.PartnerProfile != null)
             .Where(u => u.PartnerProfile!.VerificationStatus == VerificationStatus.Approved);
+
+        // Pengguna yang saling blokir tidak muncul di pencarian.
+        var viewer = CurrentUserId;
+        if (viewer is not null)
+        {
+            query = query.Where(u => !db.UserBlocks.Any(b => (b.BlockerId == viewer && b.BlockedId == u.Id) || (b.BlockerId == u.Id && b.BlockedId == viewer)));
+        }
 
         if (category is not null)
         {
@@ -123,7 +131,8 @@ public class PartnersController(
                 r?.Avg ?? 0,
                 r?.Count ?? 0,
                 boostedIds.Contains(u.Id),
-                pendampingProIds.Contains(u.Id));
+                pendampingProIds.Contains(u.Id),
+                AvailabilityRules.ApiName(AvailabilityRules.AcceptsRequests(partnerProfile.AvailabilityStatus, partnerProfile.PausedUntil, now) ? 0 : partnerProfile.AvailabilityStatus));
         }).ToList();
 
         SetTotalCount(total);
@@ -140,6 +149,12 @@ public class PartnersController(
             .Include(x => x.PartnerProfile)!.ThenInclude(p => p!.PartnerCategories).ThenInclude(pc => pc.Category)
             .FirstOrDefaultAsync(x => x.Id == id && x.Role == UserRole.Partner && x.Status == UserStatus.Active, ct);
         if (u?.Profile is null || u.PartnerProfile?.VerificationStatus != VerificationStatus.Approved)
+        {
+            return NotFoundError("partner_not_found", "Profil pendamping tidak ditemukan.");
+        }
+
+        var viewerId = CurrentUserId;
+        if (viewerId is not null && viewerId != id && await db.IsBlockedBetweenAsync(viewerId.Value, id, ct))
         {
             return NotFoundError("partner_not_found", "Profil pendamping tidak ditemukan.");
         }
@@ -177,7 +192,8 @@ public class PartnersController(
                     categoryOptions.Select(c => c.Name).ToList(),
                     categoryOptions)),
             reviews.Select(r => r.ToDto()).ToList(),
-            pendampingPro));
+            pendampingPro,
+            AvailabilityRules.ApiName(AvailabilityRules.AcceptsRequests(partnerProfile.AvailabilityStatus, partnerProfile.PausedUntil, now) ? 0 : partnerProfile.AvailabilityStatus)));
     }
 
     /// <summary>
