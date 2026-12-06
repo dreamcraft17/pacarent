@@ -180,8 +180,8 @@ export default function BrowseListPage() {
 
       <ActivityInspiration categories={categories} onSelect={setCategory} />
       <HowItWorks />
-      <BecomeTalent />
       <WhyPacaRent />
+      <BecomeTalent />
       <SafetySection />
       <EarlyAccessSection />
       <FaqSection />

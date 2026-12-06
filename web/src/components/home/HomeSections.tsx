@@ -11,6 +11,7 @@ import {
   MapPin,
   MessageCircle,
   Search,
+  UserPlus,
   ShieldCheck,
   Users,
   type LucideIcon,
@@ -283,29 +284,38 @@ export function FaqSection() {
 export function BecomeTalent() {
   return (
     <section className="pr-section" id="jadi-companion" aria-labelledby="talent-title">
-      <div className="pr-wrap">
-        <div className="pr-cta-band pr-cta-band--companion">
-          <img className="pr-cta-art" src="/home/cta-duo.webp" alt="" width={538} height={302} loading="lazy" />
-          <div>
-            <h2 id="talent-title">Jadilah companion untuk momen yang lebih menyenangkan.</h2>
+      <div className="pr-wrap pr-wrap--cta">
+        <div className="pr-talent-banner">
+          <div className="pr-talent-banner-copy">
+            <h2 id="talent-title">Mau jadi yang nemenin?</h2>
             <p>
-              Suka kenalan dengan orang baru, ngobrol, atau menikmati berbagai aktivitas? Bangun profilmu
-              dan temukan koneksi baru melalui PacaRent. Khusus 18+. Kamu bebas menerima atau menolak interaksi.
-              Tidak ada jaminan penghasilan — ini bukan lowongan kerja.
+              Suka kenalan sama orang baru, ngobrol, atau jalan bareng? Bikin profilmu, atur batasan sendiri, dan mulai
+              dikenal di PacaRent. Lo bebas nerima atau nolak ajakan. Khusus 18+. Nggak ada jaminan penghasilan — ini
+              bukan lowongan kerja.
             </p>
-            <ul className="pr-cta-points">
-              <li>Profil &amp; aktivitas yang kamu pilih sendiri</li>
-              <li>Verifikasi sesuai proses yang berlaku</li>
-              <li>Ikuti community guidelines &amp; hormati batasan pribadi</li>
+            <ul className="pr-talent-checks">
+              <li>Profil &amp; aktivitas yang lo pilih sendiri</li>
+              <li>Badge Verified buat yang lolos cek</li>
+              <li>Ikuti aturan komunitas &amp; hormati batasan orang lain</li>
             </ul>
+            <div className="pr-talent-actions">
+              <Link className="pr-btn pr-btn--primary pr-btn--lg" to="/mitra/daftar">
+                <UserPlus size={18} aria-hidden /> Jadi Talent
+              </Link>
+              <Link className="pr-btn pr-btn--ghost pr-btn--lg" to="/aturan">
+                Baca aturan
+              </Link>
+            </div>
           </div>
-          <div className="pr-cta-actions">
-            <Link className="pr-btn pr-btn--light pr-btn--lg" to="/mitra/daftar">
-              <Flag size={18} aria-hidden /> Jadi Companion
-            </Link>
-            <Link className="pr-btn pr-btn--outline-light pr-btn--lg" to="/aturan">
-              Pelajari Lebih Lanjut
-            </Link>
+          <div className="pr-talent-banner-visual" aria-hidden>
+            <img
+              src="/home/cta-talent-visual.webp"
+              alt=""
+              width={835}
+              height={535}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </div>
