@@ -1,7 +1,7 @@
 # PacaRent
 
 > **Author:** Dozer  
-> **Last updated:** 2026-12-02
+> **Last updated:** 2026-12-06
 
 Platform web **companion discovery**: daftar → temukan companion → chat → atur rencana (opsional) → ketemu di tempat umum. **Bukan** marketplace sewa / escrow / penentu tarif companion. Early Access: fitur inti gratis. Monetisasi jangka panjang: freemium platform (lihat [`docs/MONETIZATION-SUBSCRIPTION.md`](docs/MONETIZATION-SUBSCRIPTION.md) & [`docs/EARLY-ACCESS.md`](docs/EARLY-ACCESS.md)). Monorepo: API ASP.NET Core + SPA React.
 
