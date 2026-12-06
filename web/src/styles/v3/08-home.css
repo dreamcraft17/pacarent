@@ -887,7 +887,8 @@
 @media (min-width: 1100px) { .pr-safety { grid-template-columns: 1fr auto 1fr; gap: 2.5rem; } .pr-safety-art { display: block; width: 15rem; } }
 
 /* ---------- FAQ ---------- */
-.pr-faq-wrap { max-width: 64rem; display: grid; gap: 1.5rem; }
+.pr-faq-wrap { max-width: 72rem; display: grid; gap: 1.5rem; }
+.pr-faq-main { min-width: 0; container-type: inline-size; }
 .pr-faq-art { display: none; }
 .pr-faq-badge { display: inline-flex; align-items: center; gap: 0.35rem; margin-bottom: 0.75rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: var(--pr-blush, #ffe3eb); color: var(--pr-brand); font-size: 0.85rem; font-weight: 800; }
 .pr-faq-ico { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--pr-blush, #ffe3eb); color: var(--pr-brand); }
@@ -901,7 +902,11 @@
     -webkit-mask-composite: source-in; mask-composite: intersect;
   }
 }
-.pr-faq { display: grid; gap: 0.7rem; }
+.pr-faq { display: grid; gap: 0.7rem; align-items: start; }
+/* Lebar kolom kanan cukup → 2 kolom biar daftar 12 pertanyaan tidak kepanjangan */
+@container (min-width: 36rem) {
+  .pr-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 0.75rem; }
+}
 .pr-faq-item { border-radius: 16px; background: #fff; border: 1px solid rgb(24 24 45 / 10%); box-shadow: 0 2px 10px rgb(24 24 45 / 4%); }
 .pr-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.65rem; padding: 0.95rem 1.15rem; font-weight: 750; cursor: pointer; list-style: none; }
 .pr-faq-item summary::-webkit-details-marker { display: none; }
