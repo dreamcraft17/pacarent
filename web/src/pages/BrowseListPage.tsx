@@ -4,17 +4,19 @@ import { api } from '../api/client';
 import { jabodetabekFilterOptions } from '../data/jabodetabek-cities';
 import { trackDiscoveryView } from '../lib/analytics';
 import { useAuth } from '../auth/AuthContext';
-import type { Partner } from '../components/home/TalentCard';
+import Hero from '../components/home/Hero';
+import SearchPanel, { type Filters } from '../components/home/SearchPanel';
+import CategoryCards from '../components/home/CategoryCards';
+import TalentCard, { type Partner } from '../components/home/TalentCard';
+import SampleDiscoveryGrid from '../components/home/SampleDiscoveryGrid';
 import {
-  ActivityMarquee,
-  DiscoverSection,
-  FaqBand,
-  FinalBand,
-  HomeHero,
-  SafetyBand,
-  StoryBand,
-  type Filters,
-} from '../components/home/HomeLanding';
+  EarlyAccessSection,
+  FaqSection,
+  FinalCta,
+  HowItWorks,
+  SafetySection,
+  WhyPacaRent,
+} from '../components/home/HomeSections';
 
 type Category = { id: number; name: string };
 
@@ -92,26 +94,97 @@ export default function BrowseListPage() {
   const loggedIn = !!me;
 
   return (
-    <div className="hv6">
-      <HomeHero loggedIn={loggedIn} />
-      <ActivityMarquee />
-      <DiscoverSection
-        filters={filters}
-        categoryOptions={categoryOptions}
-        cityOptions={cityOptions}
-        genderOptions={genderOptions}
-        partners={partners}
-        loading={loading}
-        loadError={loadError}
-        onChange={setFilters}
-        onReset={resetFilters}
-        onRetry={load}
-        loggedIn={loggedIn}
-      />
-      <StoryBand />
-      <SafetyBand />
-      <FaqBand />
-      <FinalBand loggedIn={loggedIn} />
+    <div className="pr-home">
+      <Hero showRegister={!me} />
+      <div className="pr-wrap">
+        <SearchPanel
+          filters={filters}
+          categoryOptions={categoryOptions}
+          cityOptions={cityOptions}
+          genderOptions={genderOptions}
+          onApply={setFilters}
+          onReset={resetFilters}
+        />
+      </div>
+
+      <CategoryCards categories={categories} selected={category} onSelect={setCategory} />
+
+      <section className="pr-section pr-results pr-results--discovery" id="hasil" aria-labelledby="results-title">
+        <div className="pr-wrap">
+          <div className="pr-section-head pr-section-head--discovery">
+            <p className="pr-eyebrow">COMPANION DISCOVERY</p>
+            <h2 id="results-title">Temukan Companion</h2>
+            <p>Kenalan dengan orang yang cocok sama kamu. Fokus ke minat dan aktivitas — bukan harga.</p>
+          </div>
+
+          {loadError && (
+            <div className="pr-alert" role="alert">
+              <p>Servernya lagi nggak nyambung. Coba lagi ya.</p>
+              <button type="button" className="pr-btn pr-btn--ghost pr-btn--sm" onClick={load}>
+                Coba lagi
+              </button>
+            </div>
+          )}
+
+          {loading && (
+            <div className="pr-grid pr-grid--discovery" aria-busy="true" aria-label="Lagi muat profil">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="pr-card pr-card--skeleton" />
+              ))}
+            </div>
+          )}
+
+          {!loading && !loadError && partners.length > 0 && (
+            <>
+              <p className="pr-result-count" aria-live="polite">
+                {partners.length} companion{hasFilter ? ' sesuai filter' : ''}
+              </p>
+              <div className="pr-grid pr-grid--discovery">
+                {partners.map((p) => (
+                  <TalentCard key={p.id} p={p} />
+                ))}
+                {partners.length < 3 && (
+                  <Link className="pr-card pr-card--promo" to="/register">
+                    <span className="pr-badge">{productCopy.discover.earlyAccessBadge}</span>
+                    <h2 className="pr-card-name">Masih dikit yang gabung</h2>
+                    <p className="pr-card-bio">Daftar sekarang biar bisa kenalan duluan.</p>
+                    <span className="pr-card-cta">{productCopy.discover.earlyAccessCta}</span>
+                  </Link>
+                )}
+              </div>
+            </>
+          )}
+
+          {!loading && !loadError && partners.length === 0 && !hasFilter && (
+            <>
+              <SampleDiscoveryGrid showRegisterCta />
+              <LaunchEmptyState
+                id="browse-launch-title"
+                showUserRegister
+                secondaryHref="/syarat"
+                secondaryLabel={productCopy.launchEmpty.ctaTerms}
+              />
+            </>
+          )}
+
+          {!loading && !loadError && partners.length === 0 && hasFilter && (
+            <section className="pr-empty" aria-labelledby="filter-empty-title">
+              <h2 id="filter-empty-title">{productCopy.discover.filterEmptyTitle}</h2>
+              <p>{productCopy.discover.filterEmptyLead}</p>
+              <button type="button" className="pr-btn pr-btn--primary" onClick={resetFilters}>
+                {productCopy.discover.filterReset}
+              </button>
+            </section>
+          )}
+        </div>
+      </section>
+
+      <HowItWorks />
+      <WhyPacaRent />
+      <SafetySection />
+      <EarlyAccessSection />
+      <FaqSection />
+      <FinalCta />
     </div>
   );
 }
