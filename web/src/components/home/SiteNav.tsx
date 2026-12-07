@@ -8,8 +8,9 @@ type NavItem = { label: string; to: string; match: (path: string, hash: string) 
 
 const NAV: NavItem[] = [
   { label: 'Explore', to: '/', match: (p, h) => p === '/' && (h === '' || h === '#hasil' || h === '#profil') },
-  { label: 'How It Works', to: '/#cara-kerja', match: (p, h) => p === '/' && h === '#cara-kerja' },
-  { label: 'Safety', to: '/#keamanan', match: (p, h) => p === '/' && h === '#keamanan' },
+  { label: 'Cara Kerja', to: '/#cara-kerja', match: (p, h) => p === '/' && h === '#cara-kerja' },
+  { label: 'Keamanan', to: '/#keamanan', match: (p, h) => p === '/' && h === '#keamanan' },
+  { label: 'FAQ', to: '/#faq', match: (p, h) => p === '/' && h === '#faq' },
 ];
 
 export default function SiteNav({ admin }: { admin: boolean }) {

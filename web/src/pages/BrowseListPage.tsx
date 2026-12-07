@@ -6,15 +6,14 @@ import { trackDiscoveryView } from '../lib/analytics';
 import { useAuth } from '../auth/AuthContext';
 import type { Partner } from '../components/home/TalentCard';
 import {
-  ActivityMarquee,
-  DiscoverSection,
-  FaqBand,
-  FinalBand,
-  HomeHero,
-  SafetyBand,
-  StoryBand,
+  RefExplore,
+  RefFaq,
+  RefFinal,
+  RefHero,
+  RefSafety,
+  RefSteps,
   type Filters,
-} from '../components/home/HomeLanding';
+} from '../components/home/HomeRef';
 
 type Category = { id: number; name: string };
 
@@ -78,7 +77,7 @@ export default function BrowseListPage() {
     ],
     [categories],
   );
-  const cityOptions = useMemo(() => jabodetabekFilterOptions('Semua kota (Jabodetabek)'), []);
+  const cityOptions = useMemo(() => jabodetabekFilterOptions('Semua kota'), []);
   const genderOptions = useMemo(
     () => [
       { value: '', label: 'Semua' },
@@ -91,27 +90,28 @@ export default function BrowseListPage() {
   const resetFilters = () => setFilters({ category: '', city: '', gender: '' });
   const loggedIn = !!me;
 
+  const hasFilter = !!(category || city || gender);
+
   return (
-    <div className="hv6">
-      <HomeHero loggedIn={loggedIn} />
-      <ActivityMarquee />
-      <DiscoverSection
+    <div className="hr">
+      <RefHero loggedIn={loggedIn} />
+      <RefExplore
         filters={filters}
         categoryOptions={categoryOptions}
         cityOptions={cityOptions}
         genderOptions={genderOptions}
-        partners={partners}
+        partners={partners.slice(0, 10)}
         loading={loading}
         loadError={loadError}
+        hasFilter={hasFilter}
         onChange={setFilters}
         onReset={resetFilters}
         onRetry={load}
-        loggedIn={loggedIn}
       />
-      <StoryBand />
-      <SafetyBand />
-      <FaqBand />
-      <FinalBand loggedIn={loggedIn} />
+      <RefSteps />
+      <RefSafety />
+      <RefFaq />
+      <RefFinal loggedIn={loggedIn} />
     </div>
   );
 }
