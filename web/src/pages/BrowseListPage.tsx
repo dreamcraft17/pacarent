@@ -9,11 +9,9 @@ import { useAuth } from '../auth/AuthContext';
 import Hero from '../components/home/Hero';
 import SearchPanel, { type Filters } from '../components/home/SearchPanel';
 import CategoryCards from '../components/home/CategoryCards';
-import ActivityInspiration from '../components/home/ActivityInspiration';
 import TalentCard, { type Partner } from '../components/home/TalentCard';
 import SampleDiscoveryGrid from '../components/home/SampleDiscoveryGrid';
 import {
-  BecomeTalent,
   EarlyAccessSection,
   FaqSection,
   FinalCta,
@@ -178,10 +176,8 @@ export default function BrowseListPage() {
         </div>
       </section>
 
-      <ActivityInspiration categories={categories} onSelect={setCategory} />
       <HowItWorks />
       <WhyPacaRent />
-      <BecomeTalent />
       <SafetySection />
       <EarlyAccessSection />
       <FaqSection />
