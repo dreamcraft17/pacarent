@@ -1265,6 +1265,77 @@
 .pr-statement .pr-btn--primary { background: #fff; color: var(--pr-brand); border-color: #fff; }
 .pr-statement .pr-btn--ghost { color: #fff; border-color: rgb(255 255 255 / 75%); }
 
+/* Homepage v5 — redesign penuh (gaya Bumble/Tinder): tipografi display besar,
+   blok warna full-bleed, ilustrasi dilepas. Semua scoped ke .pr-home--bold. */
+.pr-home--bold { --pr-display: clamp(2.9rem, 7.4vw, 5.6rem); }
+.pr-home--bold { background: #fff; }
+.pr-home--bold .pr-hero { min-height: 92vh; display: flex; align-items: center; padding: 7rem 0 6rem; }
+.pr-home--bold .pr-hero::before,
+.pr-home--bold .pr-hero::after { display: none; }
+.pr-home--bold .pr-section--soft:not(.pr-final-band) { background: #fff; }
+.pr-home--bold .pr-card { border-radius: 28px; }
+
+/* Navbar dan footer khusus homepage: transparan di atas hero pink, teks putih
+   (body.pr-route-home di-set oleh BrowseListPage, jadi halaman lain tidak berubah). */
+body.pr-route-home .pr-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border-bottom: 0;
+  backdrop-filter: none;
+}
+body.pr-route-home .pr-nav-logo { filter: brightness(0) invert(1); }
+body.pr-route-home .pr-nav-link,
+body.pr-route-home .pr-nav-muted { color: #fff; }
+body.pr-route-home .pr-nav-link:hover { color: #fff; }
+body.pr-route-home .pr-nav-link::after { display: none; }
+body.pr-route-home .pr-nav-links .pr-nav-link {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+}
+body.pr-route-home .pr-nav-links .pr-nav-link:hover { background: rgb(255 255 255 / 18%); }
+body.pr-route-home .pr-nav-links .pr-nav-link[aria-current='page'] {
+  background: #fff;
+  color: var(--pr-ink);
+}
+body.pr-route-home .pr-nav .pr-btn--primary {
+  background: var(--pr-ink);
+  border-color: var(--pr-ink);
+  color: #fff;
+  box-shadow: none;
+}
+body.pr-route-home .pr-nav .pr-btn--ghost { color: #fff; border-color: rgb(255 255 255 / 75%); }
+body.pr-route-home .pr-nav-sheet { background: var(--pr-ink); border-radius: 0 0 20px 20px; border-top: 0; }
+body.pr-route-home .pr-nav-sheet .pr-nav-link { border-bottom-color: rgb(255 255 255 / 12%); }
+body.pr-route-home .pr-footer { padding: 5rem 0 2rem; }
+body.pr-route-home .pr-footer-logo { height: 4rem; }
+.pr-home--bold .pr-hero-title { font-size: var(--pr-display); line-height: 0.98; letter-spacing: -0.045em; }
+.pr-home--bold .pr-hero-lead { font-size: 1.2rem; line-height: 1.55; max-width: 30rem; }
+.pr-home--bold .pr-hero-visual { transform: rotate(-3deg); }
+.pr-home--bold .pr-search { position: relative; z-index: 3; margin-top: -3.5rem; }
+.pr-home--bold .pr-search-bar { border-radius: 999px; box-shadow: 0 22px 50px rgb(25 24 45 / 18%); }
+.pr-home--bold .pr-section { padding: 4.5rem 0; }
+.pr-home--bold .pr-section-head h2 { font-size: clamp(2.2rem, 5.6vw, 3.8rem); line-height: 1.02; letter-spacing: -0.035em; }
+.pr-home--bold .pr-step-no {
+  width: auto;
+  height: auto;
+  background: none;
+  border: 0;
+  color: var(--pr-brand);
+  font-size: 4rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.pr-home--bold .pr-step-art,
+.pr-home--bold .pr-safety-art { display: none; }
+.pr-home--bold .pr-final-band { background: var(--pr-brand); color: #fff; padding: 5.5rem 0; }
+.pr-home--bold .pr-final-band h2 { color: #fff; font-size: clamp(2.6rem, 7vw, 5rem); letter-spacing: -0.045em; line-height: 1; }
+.pr-home--bold .pr-final-band p { color: #ffe2ea; }
+.pr-home--bold .pr-final-band .pr-btn--primary { background: #fff; color: var(--pr-brand); border-color: #fff; }
+.pr-home--bold .pr-final-band .pr-btn--ghost { color: #fff; border-color: rgb(255 255 255 / 75%); }
+
 @media (min-width: 900px) {
   .pr-detail { padding-bottom: 3rem; }
   .pr-detail-grid { grid-template-columns: minmax(0, 1.5fr) minmax(20rem, 1fr); gap: 1.5rem; }

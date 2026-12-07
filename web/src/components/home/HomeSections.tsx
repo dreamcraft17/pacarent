@@ -119,7 +119,7 @@ export function WhyPacaRent() {
   );
 }
 
-const SAFETY = [
+export const SAFETY = [
   { title: 'Khusus 18+', body: 'Hanya dewasa. Usia di bawah 18 tidak diizinkan.' },
   { title: 'Persetujuan bersama', body: 'Setiap koneksi harus nyaman dan saling setuju. Tidak wajib ketemu.' },
   { title: 'Batas pribadi', body: 'Hormati batasan. Tolak atau cabut kapan saja tanpa tekanan.' },
@@ -185,7 +185,7 @@ export function EarlyAccessSection() {
   );
 }
 
-const FAQ: { icon: LucideIcon; q: string; a: string }[] = [
+export const FAQ: { icon: LucideIcon; q: string; a: string }[] = [
   {
     icon: Heart,
     q: 'Apa itu PacaRent?',
@@ -347,7 +347,7 @@ export function HomeStatement() {
 
 export function FinalCta() {
   return (
-    <section className="pr-section pr-section--soft" aria-labelledby="final-cta-title">
+    <section className="pr-section pr-section--soft pr-final-band" aria-labelledby="final-cta-title">
       <div className="pr-wrap pr-final-cta">
         <h2 id="final-cta-title">Rencana seru dimulai dari kenalan.</h2>
         <p>Gratis selama Early Access. Temukan companion yang cocok dengan aktivitas dan kepribadianmu.</p>
