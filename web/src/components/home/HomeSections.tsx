@@ -323,16 +323,41 @@ export function BecomeTalent() {
   );
 }
 
+export function HomeStatement() {
+  return (
+    <section className="pr-statement" aria-labelledby="statement-title">
+      <div className="pr-wrap">
+        <h2 id="statement-title">Kenalan dulu. Ketemu kalau sama-sama mau.</h2>
+        <p>
+          Pilih companion dari aktivitas yang kamu suka. Chat dulu, atur bareng kalau sudah nyaman, dan kamu
+          bebas berhenti kapan saja.
+        </p>
+        <div className="pr-statement-actions">
+          <a className="pr-btn pr-btn--primary pr-btn--lg" href="#hasil">
+            Temukan Companion
+          </a>
+          <Link className="pr-btn pr-btn--ghost pr-btn--lg" to="/register">
+            Gabung gratis
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function FinalCta() {
   return (
     <section className="pr-section pr-section--soft" aria-labelledby="final-cta-title">
       <div className="pr-wrap pr-final-cta">
         <h2 id="final-cta-title">Rencana seru dimulai dari kenalan.</h2>
-        <p>Temukan companion yang cocok dengan aktivitas dan kepribadianmu.</p>
+        <p>Gratis selama Early Access. Temukan companion yang cocok dengan aktivitas dan kepribadianmu.</p>
         <div className="pr-hero-cta">
           <a className="pr-btn pr-btn--primary pr-btn--lg" href="#hasil">
             Mulai Explore
           </a>
+          <Link className="pr-btn pr-btn--ghost pr-btn--lg" to="/register">
+            Gabung Early Access
+          </Link>
           <Link className="pr-btn pr-btn--ghost pr-btn--lg" to="/mitra/daftar">
             Jadi Companion
           </Link>

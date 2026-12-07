@@ -1223,6 +1223,48 @@
 .pr-skel--photo { aspect-ratio: 1; }
 .pr-skel--panel { min-height: 20rem; }
 
+/* Homepage v4 — gaya discovery (Bumble/Tinder-like): hero penuh warna brand,
+   satu statement band, penjelasan dikurangi. */
+.pr-hero--bold {
+  background: var(--pr-brand);
+  padding: 2.25rem 0 3rem;
+}
+.pr-hero--bold .pr-hero-title-line,
+.pr-hero--bold .pr-hero-lead,
+.pr-hero--bold .pr-hero-early,
+.pr-hero--bold .pr-hero-early strong { color: #fff; }
+.pr-hero--bold .pr-hero-title-accent { color: #ffe2ea; }
+.pr-hero--bold .pr-early-pill { background: #fff; color: var(--pr-brand); }
+.pr-hero--bold .pr-trust li { color: #fff; }
+.pr-hero--bold .pr-trust li svg { color: #fff; }
+.pr-hero--bold .pr-btn--primary { background: #fff; color: var(--pr-brand); border-color: #fff; }
+.pr-hero--bold .pr-btn--primary:hover { background: #ffe2ea; color: var(--pr-brand); }
+.pr-hero--bold .pr-btn--ghost { color: #fff; border-color: rgb(255 255 255 / 75%); }
+
+.pr-statement {
+  background: var(--pr-brand);
+  color: #fff;
+  padding: 3.5rem 0;
+}
+.pr-statement h2 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+}
+.pr-statement p {
+  margin: 1rem 0 0;
+  max-width: 34rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #ffe2ea;
+}
+.pr-statement-actions { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.pr-statement .pr-btn--primary { background: #fff; color: var(--pr-brand); border-color: #fff; }
+.pr-statement .pr-btn--ghost { color: #fff; border-color: rgb(255 255 255 / 75%); }
+
 @media (min-width: 900px) {
   .pr-detail { padding-bottom: 3rem; }
   .pr-detail-grid { grid-template-columns: minmax(0, 1.5fr) minmax(20rem, 1fr); gap: 1.5rem; }

@@ -12,12 +12,11 @@ import CategoryCards from '../components/home/CategoryCards';
 import TalentCard, { type Partner } from '../components/home/TalentCard';
 import SampleDiscoveryGrid from '../components/home/SampleDiscoveryGrid';
 import {
-  EarlyAccessSection,
   FaqSection,
   FinalCta,
+  HomeStatement,
   HowItWorks,
   SafetySection,
-  WhyPacaRent,
 } from '../components/home/HomeSections';
 
 type Category = { id: number; name: string };
@@ -176,10 +175,9 @@ export default function BrowseListPage() {
         </div>
       </section>
 
+      <HomeStatement />
       <HowItWorks />
-      <WhyPacaRent />
       <SafetySection />
-      <EarlyAccessSection />
       <FaqSection />
       <FinalCta />
     </div>

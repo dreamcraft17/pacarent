@@ -10,7 +10,7 @@ const TRUST = [
 
 export default function Hero({ showRegister: _showRegister }: { showRegister: boolean }) {
   return (
-    <section className="pr-hero" aria-labelledby="hero-title">
+    <section className="pr-hero pr-hero--bold" aria-labelledby="hero-title">
       <div className="pr-wrap pr-hero-grid">
         <div className="pr-hero-copy">
           <p className="pr-early-pill">
