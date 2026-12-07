@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { api } from '../api/client';
 import { jabodetabekFilterOptions } from '../data/jabodetabek-cities';
-import LaunchEmptyState from '../components/LaunchEmptyState';
 import { trackDiscoveryView } from '../lib/analytics';
-import { productCopy } from '../copy/productCopy';
 import { useAuth } from '../auth/AuthContext';
 import Hero from '../components/home/Hero';
 import SearchPanel, { type Filters } from '../components/home/SearchPanel';
@@ -34,6 +32,12 @@ export default function BrowseListPage() {
 
   useEffect(() => {
     trackDiscoveryView();
+  }, []);
+
+  // Tandai route home supaya navbar dan footer bisa bergaya sendiri (lihat 08-home.css).
+  useEffect(() => {
+    document.body.classList.add('pr-route-home');
+    return () => document.body.classList.remove('pr-route-home');
   }, []);
 
   useEffect(() => {
@@ -87,8 +91,7 @@ export default function BrowseListPage() {
   );
 
   const resetFilters = () => setFilters({ category: '', city: '', gender: '' });
-  const hasFilter = !!(category || city || gender);
-  const setCategory = (id: string) => setFilters((f) => ({ ...f, category: id }));
+  const loggedIn = !!me;
 
   return (
     <div className="pr-home">
