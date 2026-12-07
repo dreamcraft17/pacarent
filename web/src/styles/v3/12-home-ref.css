@@ -199,7 +199,7 @@ body.pr-route-home .pr-nav-login { border: 1.5px solid #fff; border-radius: 999p
 body.pr-route-home .pr-nav .pr-btn--primary { background: var(--hr-ink, #19182d); color: #fff; border-color: var(--hr-ink, #19182d); }
 body.pr-route-home .pr-footer { background: var(--hr-navy, #1c1a3a); color: #fff; }
 body.pr-route-home .pr-footer a, body.pr-route-home .pr-footer-title, body.pr-route-home .pr-footer p { color: #fff; }
-body.pr-route-home .pr-footer-logo { filter: brightness(0) invert(1); }
+body.pr-route-home .pr-footer-logo { filter: none; }
 
 /* ---------- Responsif ---------- */
 @media (max-width: 1000px) {

@@ -351,7 +351,7 @@
   gap: 1rem 2rem;
   padding: 1.2rem clamp(1rem, 3vw, 2.5rem);
 }
-.admin-footer-logo { height: 2rem; width: auto; filter: brightness(0) invert(1); }
+.admin-footer-logo { height: 2rem; width: auto; box-sizing: content-box; background: #fff; padding: 0.35rem 0.7rem; border-radius: 0.7rem; }
 .admin-footer p { margin: 0; font-size: 0.85rem; opacity: 0.8; }
 .admin-footer nav { display: flex; flex-wrap: wrap; gap: 1.2rem; }
 .admin-footer a { color: #fff; font-size: 0.85rem; font-weight: 700; text-decoration: none; }

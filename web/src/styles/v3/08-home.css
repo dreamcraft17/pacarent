@@ -1136,7 +1136,7 @@
 /* ---------- Footer ---------- */
 .pr-footer { margin-top: auto; padding: 3rem 0 1.5rem; background: var(--pr-ink); color: rgb(255 255 255 / 82%); font-size: 0.92rem; }
 .pr-footer-grid { display: grid; gap: 2rem; }
-.pr-footer-logo { height: 2.5rem; width: auto; filter: brightness(0) invert(1); }
+.pr-footer-logo { height: 2.5rem; width: auto; box-sizing: content-box; background: #fff; padding: 0.5rem 0.9rem; border-radius: 0.9rem; }
 .pr-footer p { margin: 0.65rem 0 0; line-height: 1.55; max-width: 22rem; }
 .pr-footer-fine { color: rgb(255 255 255 / 62%); font-size: 0.86rem; }
 .pr-footer-title { margin: 0 0 0.75rem; color: #fff; font-size: 0.88rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
