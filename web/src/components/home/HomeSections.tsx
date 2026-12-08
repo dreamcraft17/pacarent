@@ -120,12 +120,12 @@ export function WhyPacaRent() {
 }
 
 export const SAFETY = [
-  { title: 'Khusus 18+', body: 'Hanya dewasa. Usia di bawah 18 tidak diizinkan.' },
-  { title: 'Persetujuan bersama', body: 'Setiap koneksi harus nyaman dan saling setuju. Tidak wajib ketemu.' },
-  { title: 'Batas pribadi', body: 'Hormati batasan. Tolak atau cabut kapan saja tanpa tekanan.' },
-  { title: 'Tempat umum', body: 'Pertemuan pertama di tempat rame — bukan tempat sepi.' },
-  { title: 'Lapor & blokir', body: 'Tidak nyaman? Laporkan lewat chat. Akun yang melanggar bisa dibatasi.' },
-  { title: 'Tanpa layanan seksual', body: 'Harassment, pemaksaan, penipuan, dan layanan intim dilarang.' },
+  { title: '18+ only', body: 'Anak di bawah 18? Nope. Dewasa aja.' },
+  { title: 'Consent dulu', body: 'Harus sama-sama oke. Nggak wajib ketemu. Nggak nyaman? Stop.' },
+  { title: 'Batas lo dihormati', body: 'Tolak atau cabut kapan aja, zero pressure.' },
+  { title: 'Ketemu di tempat rame', body: 'First meet di cafe/mall/spot rame. Rumah? Skip dulu.' },
+  { title: 'Report & blokir', body: 'Vibes jelek? Report dari chat. Akun toxic bisa dibatasi.' },
+  { title: 'No layanan intim', body: 'Harassment, pemaksaan, tipu-tipu, dan layanan seksual = banned.' },
 ];
 
 export function SafetySection() {
@@ -188,63 +188,63 @@ export function EarlyAccessSection() {
 export const FAQ: { icon: LucideIcon; q: string; a: string }[] = [
   {
     icon: Heart,
-    q: 'Apa itu PacaRent?',
-    a: 'Platform companion discovery untuk orang dewasa: temukan companion buat ngopi, nonton, jalan-jalan, acara, atau ngobrol. Kenalan dulu, atur aktivitas bareng kalau sama-sama nyaman.',
+    q: 'PacaRent itu apa sih?',
+    a: 'Tempat cari companion 18+ buat ngopi, nonton, kondangan, jalan, atau ngobrol. Chat dulu, atur bareng kalau vibes cocok.',
   },
   {
     icon: Users,
-    q: 'Apakah PacaRent aplikasi dating?',
-    a: 'Bukan dating app untuk cari pasangan permanen. Fokusnya companionship dan aktivitas bersama. Bukan janji romantis, dan layanan intim/seksual dilarang keras.',
+    q: 'Ini dating app?',
+    a: 'Bukan buat cari pasangan permanen. Fokusnya temenin aktivitas / companionship. Romantis? Bukan janji platform. Layanan intim? Banned keras.',
   },
   {
     icon: MessageCircle,
-    q: 'Apa yang dimaksud dengan companion?',
-    a: 'Companion adalah pengguna yang membuka profil untuk kenalan dan aktivitas sosial (ngopi, nonton, jalan, acara, dll). Mereka bebas menerima atau menolak ajakan.',
+    q: 'Companion itu apa?',
+    a: 'Orang yang buka profil buat kenalan & aktivitas sosial. Mereka bebas terima atau nolak ajakan — no pressure.',
   },
   {
     icon: CreditCard,
-    q: 'Apakah PacaRent gratis?',
-    a: 'Ya — fitur inti gratis selama Early Access. Nanti mungkin ada membership premium opsional untuk fitur platform tambahan, bukan untuk “membeli” companion.',
+    q: 'Gratis nggak?',
+    a: 'Iya, fitur inti gratis selama Early Access. Nanti mungkin ada premium opsional buat fitur platform — bukan buat “beli” companion.',
   },
   {
     icon: Coins,
-    q: 'Apakah PacaRent menentukan tarif companion?',
-    a: 'Tidak. PacaRent tidak menentukan harga, tidak memegang uang antar pengguna, tidak memproses pembayaran pertemuan, dan tidak mengambil komisi. Urusan keuangan pribadi antar pengguna di luar platform.',
+    q: 'PacaRent nentuin tarif companion?',
+    a: 'Nggak. Kita nggak nentuin harga, nggak pegang uang, nggak proses bayar ketemu, nggak ambil komisi. Urusan uang = antar kalian di luar app.',
   },
   {
     icon: Flag,
-    q: 'Bagaimana cara menjadi companion?',
-    a: 'Daftar akun (18+), lalu ajukan lewat “Jadi Companion”. Lengkapi profil dan aktivitas; tim kami review sesuai alur yang ada. Tidak ada jaminan penghasilan.',
+    q: 'Mau jadi companion gimana?',
+    a: 'Daftar (18+), klik “Jadi Companion”, isi profil & aktivitas, lalu kita review. Ini bukan lowongan kerja — nggak ada jaminan cuan.',
   },
   {
     icon: CalendarCheck,
-    q: 'Apakah saya wajib bertemu setelah chat?',
-    a: 'Tidak. Chat tidak berarti wajib ketemu. Kamu dan companion bebas berhenti kapan saja.',
+    q: 'Chat berarti wajib ketemu?',
+    a: 'Nggak. Chat doang juga oke. Bisa stop kapan aja.',
   },
   {
     icon: ShieldCheck,
-    q: 'Apakah pengguna harus berusia 18 tahun ke atas?',
-    a: 'Ya. PacaRent khusus 18+. Data usia yang tidak jujur menjadi tanggung jawab masing-masing.',
+    q: 'Harus 18+?',
+    a: 'Wajib. PacaRent khusus 18+. Bohong usia = tanggung jawab sendiri.',
   },
   {
     icon: Lock,
-    q: 'Bagaimana cara melaporkan pengguna?',
-    a: 'Laporkan lewat chat/fitur laporan di aplikasi. Tim moderasi meninjau laporan sesuai aturan komunitas.',
+    q: 'Nggak nyaman, report di mana?',
+    a: 'Pakai report di chat. Tim moderasi cek sesuai aturan komunitas.',
   },
   {
     icon: Heart,
-    q: 'Apakah PacaRent menyediakan layanan seksual?',
-    a: 'Tidak. Layanan seksual, eksploitasi, dan pemaksaan dilarang. Pelanggaran dapat berujung pembatasan atau pemblokiran akun.',
+    q: 'Ada layanan seksual?',
+    a: 'Nggak. Seksual, eksploitasi, pemaksaan = dilarang. Melanggar bisa kena batasan atau banned.',
   },
   {
     icon: CreditCard,
-    q: 'Apakah PacaRent akan memiliki fitur premium?',
-    a: 'Mungkin. Model jangka panjang mengarah ke freemium (filter lanjutan, boost, dll). Belum ada harga atau komitmen fitur yang dijamin sekarang.',
+    q: 'Nanti ada premium?',
+    a: 'Mungkin. Arahnya freemium (filter lanjutan, boost, dll). Belum ada harga atau janji fitur sekarang.',
   },
   {
     icon: MapPin,
-    q: 'Ketemunya di mana?',
-    a: 'Di tempat umum yang rame, terutama pertemuan pertama. Rumah sebaiknya ditunda.',
+    q: 'Ketemu di mana?',
+    a: 'Tempat rame: cafe, mall, spot umum. First meet di rumah? Skip.',
   },
 ];
 
@@ -349,14 +349,14 @@ export function FinalCta() {
   return (
     <section className="pr-section pr-section--soft pr-final-band" aria-labelledby="final-cta-title">
       <div className="pr-wrap pr-final-cta">
-        <h2 id="final-cta-title">Rencana seru dimulai dari kenalan.</h2>
-        <p>Gratis selama Early Access. Temukan companion yang cocok dengan aktivitas dan kepribadianmu.</p>
+        <h2 id="final-cta-title">Weekend kosong? Cari yang nemenin.</h2>
+        <p>Early Access masih gratis. Cari companion yang vibes-nya nyambung, chat dulu, baru gas.</p>
         <div className="pr-hero-cta">
           <a className="pr-btn pr-btn--primary pr-btn--lg" href="#hasil">
-            Mulai Explore
+            Gas explore
           </a>
           <Link className="pr-btn pr-btn--ghost pr-btn--lg" to="/register">
-            Gabung Early Access
+            Daftar gratis
           </Link>
           <Link className="pr-btn pr-btn--ghost pr-btn--lg" to="/mitra/daftar">
             Jadi Companion

@@ -9,7 +9,7 @@ export default function SiteFooter() {
           <img src="/pacarent-logo.png" alt="PacaRent" width={1200} height={395} className="pr-footer-logo" />
           <p>{productCopy.brandTag}</p>
           <p className="pr-footer-fine">
-            Khusus 18+. Ketemuan di tempat umum. Early Access gratis. PacaRent tidak menentukan harga antar pengguna.
+            18+ only. Ketemu di tempat rame. Early Access masih gratis. PacaRent nggak nentuin harga antar user.
           </p>
         </div>
         <nav aria-label="Produk">
@@ -19,7 +19,7 @@ export default function SiteFooter() {
               <Link to="/">Explore</Link>
             </li>
             <li>
-              <Link to="/#cara-kerja">How It Works</Link>
+              <Link to="/#cara-kerja">Cara kerja</Link>
             </li>
             <li>
               <Link to="/mitra/daftar">Jadi Companion</Link>

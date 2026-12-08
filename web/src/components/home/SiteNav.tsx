@@ -83,7 +83,7 @@ export default function SiteNav({ admin }: { admin: boolean }) {
         Masuk
       </Link>
       <Link to="/register" className="pr-btn pr-btn--primary pr-btn--sm">
-        Daftar Gratis
+        Daftar gratis
       </Link>
     </>
   );
@@ -118,7 +118,7 @@ export default function SiteNav({ admin }: { admin: boolean }) {
             <div className="pr-nav-actions pr-nav-actions--desktop">{authActions}</div>
             {!me && (
               <Link to="/register" className="pr-btn pr-btn--primary pr-btn--sm pr-nav-cta-mobile">
-                Daftar Gratis
+                Daftar gratis
               </Link>
             )}
             <button

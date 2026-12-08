@@ -34,25 +34,25 @@ export function HomeHero({ loggedIn }: { loggedIn: boolean }) {
       <div className="hv6-wrap hv6-hero-grid">
         <div className="hv6-hero-copy">
           <p className="hv6-pill">
-            <Sparkles size={13} aria-hidden /> Early Access · Gratis
+            <Sparkles size={13} aria-hidden /> Early Access · Masih gratis
           </p>
           <h1 id="hv6-h1" className="hv6-h1">
-            Momen sederhana,
-            <span className="hv6-h1-line">lebih seru berdua.</span>
+            Gabut sendirian?
+            <span className="hv6-h1-line">Gas bareng aja.</span>
           </h1>
           <p className="hv6-lead">
-            Temukan companion buat ngopi, nonton, jalan-jalan, atau sekadar ngobrol. Kenalan dulu, lalu atur
-            momen seru bareng.
+            Cari companion buat ngopi, nonton, kondangan, atau ngabisin weekend. Chat dulu, vibes cocok baru
+            atur. No pressure.
           </p>
           <div className="hv6-cta">
             <a className="hv6-btn hv6-btn--white" href="#hasil">
-              Temukan companion
+              Cari companion
             </a>
             <Link className="hv6-btn hv6-btn--line" to={loggedIn ? '/mitra/daftar' : '/register'}>
-              {loggedIn ? 'Jadi companion' : 'Gabung gratis'}
+              {loggedIn ? 'Jadi companion' : 'Daftar gratis'}
             </Link>
           </div>
-          <p className="hv6-fine">Khusus 18+ · Ketemuan di tempat umum · Tidak wajib ketemu</p>
+          <p className="hv6-fine">18+ only · Ketemu di tempat rame · Chat doang juga oke</p>
         </div>
 
         <div className="hv6-stage" role="img" aria-label="Ilustrasi profil demo companion, bukan pengguna nyata">
@@ -98,7 +98,7 @@ export function HomeHero({ loggedIn }: { loggedIn: boolean }) {
             Nonton bareng?
           </span>
           <p className="hv6-demo-note" aria-hidden>
-            Ilustrasi profil demo, bukan pengguna nyata.
+            Ini contoh aja, bukan profil orang beneran.
           </p>
         </div>
       </div>
@@ -239,10 +239,10 @@ export function DiscoverSection({
     <section className="hv6-discover" id="hasil" aria-labelledby="hv6-discover-title">
       <div className="hv6-wrap">
         <h2 id="hv6-discover-title" className="hv6-h2">
-          Temukan companion
+          Siapa yang vibes-nya cocok?
         </h2>
         <p className="hv6-sub">
-          Kenalan dengan orang yang cocok sama kamu. Fokus ke minat dan aktivitas, bukan harga.
+          Scroll, pilih yang nyambung, chat dulu. Fokus ke aktivitas &amp; vibe — bukan harga.
         </p>
 
         <div className="hv6-filters" id="profil">
@@ -315,7 +315,7 @@ export function DiscoverSection({
         {!loading && !loadError && partners.length > 0 && (
           <>
             <p className="hv6-count" aria-live="polite">
-              {partners.length} companion{hasFilter ? ' sesuai filter' : ''}
+              {partners.length} companion{hasFilter ? ' yang match filter' : ''}
             </p>
             <div className="hv6-grid">
               {partners.map((p) => (
@@ -325,8 +325,8 @@ export function DiscoverSection({
                 <Link className="hv6-card hv6-card--promo" to={loggedIn ? '/mitra/daftar' : '/register'}>
                   <span className="hv6-badge">{productCopy.discover.earlyAccessBadge}</span>
                   <div className="hv6-card-shade hv6-card-shade--flat">
-                    <h3 className="hv6-card-name">Masih dikit yang gabung</h3>
-                    <p className="hv6-card-meta">Daftar sekarang biar bisa kenalan duluan.</p>
+                    <h3 className="hv6-card-name">Masih sepi nih</h3>
+                    <p className="hv6-card-meta">Daftar dulu biar lo bisa kenalan duluan.</p>
                     <span className="hv6-card-cta">{productCopy.discover.earlyAccessCta}</span>
                   </div>
                 </Link>
@@ -338,8 +338,7 @@ export function DiscoverSection({
         {!loading && !loadError && partners.length === 0 && !hasFilter && (
           <>
             <p className="hv6-note" role="note">
-              Ini contoh tampilan kartu companion. Belum ada profil live. Daftar dulu supaya bisa nemu yang
-              cocok nanti.
+              Ini preview doang. Belum ada companion live. Daftar dulu biar nanti bisa nemu yang match.
             </p>
             <div className="hv6-grid">
               {SAMPLE_COMPANIONS.map((s) => (
@@ -348,10 +347,10 @@ export function DiscoverSection({
             </div>
             <div className="hv6-cta hv6-cta--left">
               <Link className="hv6-btn hv6-btn--brand" to={loggedIn ? '/mitra/daftar' : '/register'}>
-                {loggedIn ? 'Jadi companion' : 'Gabung Early Access'}
+                {loggedIn ? 'Jadi companion' : 'Daftar dulu, gratis'}
               </Link>
               <a className="hv6-btn hv6-btn--outline" href="#cara-kerja">
-                Cara kerjanya
+                Gimana caranya?
               </a>
             </div>
           </>
@@ -374,13 +373,13 @@ export function DiscoverSection({
 /* ---------- Cara kerja ---------- */
 
 const STEPS = [
-  { title: 'Discover', body: 'Temukan companion berdasarkan minat dan aktivitas yang kamu suka.' },
-  { title: 'Connect', body: 'Kenalan lewat chat dan cari tahu apakah kalian cocok. Tidak ada paksaan.' },
+  { title: 'Scroll', body: 'Cari companion yang match aktivitas & vibe kamu.' },
+  { title: 'Chat', body: 'Sapa dulu. Cocok? Lanjut. Nggak? Skip aja, no drama.' },
   {
-    title: 'Make a plan',
-    body: 'Diskusikan aktivitas, waktu, dan tempat yang nyaman. Platform tidak ikut menentukan harga.',
+    title: 'Atur bareng',
+    body: 'Ngapain, kapan, di mana — spill di chat. Harga? Urusan kalian, platform nggak ikut campur.',
   },
-  { title: 'Meet', body: 'Kalau sudah sama-sama setuju, nikmati aktivitas bersama di tempat umum dengan aman.' },
+  { title: 'Ketemu', body: 'Kalau dua-duanya oke, gas di tempat rame. Kalau belum, chat doang juga fine.' },
 ];
 
 export function StoryBand() {
@@ -388,7 +387,7 @@ export function StoryBand() {
     <section className="hv6-story" id="cara-kerja" aria-labelledby="hv6-story-title">
       <div className="hv6-wrap">
         <h2 id="hv6-story-title" className="hv6-h2">
-          Kenalan dulu. Ketemu kalau sama-sama mau.
+          Chat dulu. Ketemu kalau sama-sama gas.
         </h2>
         <ol className="hv6-steps">
           {STEPS.map((s, i) => (
@@ -401,7 +400,7 @@ export function StoryBand() {
             </li>
           ))}
         </ol>
-        <p className="hv6-story-note">Tidak wajib ketemu. Kamu bebas berhenti kapan saja.</p>
+        <p className="hv6-story-note">Nggak wajib ketemu. Bisa cabut kapan aja, zero pressure.</p>
       </div>
     </section>
   );
@@ -415,17 +414,17 @@ export function SafetyBand() {
       <div className="hv6-wrap hv6-safety-grid">
         <div>
           <h2 id="hv6-safety-title" className="hv6-h2">
-            Aman itu wajib, bukan bonus.
+            Safety dulu, baru vibes.
           </h2>
           <p className="hv6-sub">
-            Setiap koneksi harus dibangun dengan rasa nyaman, persetujuan, dan saling menghargai.
+            Seru boleh, tapi nyaman &amp; consent non-negotiable. Nggak nyaman? Cabut atau report.
           </p>
           <div className="hv6-cta hv6-cta--left">
             <Link className="hv6-btn hv6-btn--ink" to="/aturan">
-              Community guidelines
+              Baca aturan
             </Link>
             <Link className="hv6-btn hv6-btn--outline" to="/syarat">
-              Syarat &amp; Ketentuan
+              S&amp;K
             </Link>
           </div>
         </div>
@@ -446,12 +445,12 @@ export function SafetyBand() {
 
 export function FaqBand() {
   return (
-    <section className="hv6-faq" aria-labelledby="hv6-faq-title">
+    <section className="hv6-faq" id="faq" aria-labelledby="hv6-faq-title">
       <div className="hv6-wrap">
         <h2 id="hv6-faq-title" className="hv6-h2">
-          Pertanyaan yang sering muncul
+          FAQ biar nggak overthinking
         </h2>
-        <p className="hv6-sub">Jawaban singkat sesuai model produk saat ini. Masih bingung? Chat tim kami di dalam aplikasi.</p>
+        <p className="hv6-sub">Jawaban singkat, tanpa basa-basi. Masih bingung? Chat kita di dalam app.</p>
         <div className="hv6-faq-list">
           {FAQ.map((item) => (
             <details key={item.q} className="hv6-faq-item">
@@ -474,16 +473,16 @@ export function FinalBand({ loggedIn }: { loggedIn: boolean }) {
   return (
     <section className="hv6-final" id="early-access" aria-labelledby="hv6-final-title">
       <div className="hv6-wrap">
-        <h2 id="hv6-final-title">Rencana seru dimulai dari kenalan.</h2>
-        <p>Gratis selama Early Access. Temukan companion yang cocok dengan aktivitas dan kepribadianmu.</p>
+        <h2 id="hv6-final-title">Weekend kosong? Cari yang nemenin.</h2>
+        <p>Early Access masih gratis. Cari companion yang vibes-nya nyambung, chat dulu, baru gas.</p>
         <div className="hv6-cta">
           {!loggedIn && (
             <Link className="hv6-btn hv6-btn--white" to="/register">
-              Gabung Early Access
+              Daftar gratis
             </Link>
           )}
           <a className={`hv6-btn ${loggedIn ? 'hv6-btn--white' : 'hv6-btn--line'}`} href="#hasil">
-            Mulai explore
+            Gas explore
           </a>
           <Link className="hv6-btn hv6-btn--line" to="/mitra/daftar">
             Jadi companion

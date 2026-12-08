@@ -1,27 +1,27 @@
 /**
  * Microcopy — companion discovery (Early Access).
- * Tone: santai, jelas, dewasa. Bukan marketplace sewa / escort.
+ * Tone: gen-Z 18+, santai, jelas. Bukan marketplace sewa / escort.
  */
 export const productCopy = {
   meta: {
     description:
-      'PacaRent — temukan companion untuk ngopi, nonton, jalan-jalan, atau ngobrol. Kenalan dulu, atur aktivitas bareng. Khusus 18+, gratis Early Access.',
+      'PacaRent — cari companion buat ngopi, nonton, jalan, atau ngobrol. Chat dulu, atur bareng. 18+ only, Early Access masih gratis.',
   },
-  brandTag: 'Temukan companion untuk momenmu',
+  brandTag: 'Cari companion buat momenmu',
   topNav: {
     becomeCompanion: 'Jadi Companion',
   },
   discover: {
     eyebrow: 'EARLY ACCESS • COMPANION DISCOVERY',
-    title: 'Momen sederhana, lebih seru berdua.',
+    title: 'Gabut sendirian? Gas bareng aja.',
     tagline: 'Companion discovery — bukan cari jodoh permanen.',
     taglineDisclaimer:
-      'Kalau ujungnya ada yang bawa perasaan, itu urusan masing-masing — bukan tanggung jawab PacaRent.',
+      'Kalau ujungnya ada yang bawa perasaan, itu urusan kalian — bukan tanggung jawab PacaRent.',
     lead:
-      'Temukan companion yang cocok buat ngopi, nonton, jalan-jalan, atau sekadar ngobrol. Kenalan dulu, atur aktivitasmu, dan ciptakan momen yang menyenangkan.',
-    heroCtaPrimary: 'Temukan Companion',
-    heroCtaRegister: 'Gabung gratis',
-    heroCtaChat: 'Tanya dulu',
+      'Cari companion buat ngopi, nonton, kondangan, atau ngabisin weekend. Chat dulu, vibes cocok baru atur. No pressure.',
+    heroCtaPrimary: 'Cari Companion',
+    heroCtaRegister: 'Daftar gratis',
+    heroCtaChat: 'Chat dulu',
     momentPrompt: 'Mau ditemenin buat…',
     moments: [
       { label: 'Acara', icon: '✦' },
@@ -30,17 +30,17 @@ export const productCopy = {
       { label: 'Ngobrol', icon: '•••' },
       { label: 'Lainnya', icon: '…' },
     ],
-    heroProof: ['Khusus 18+', 'Badge Verified untuk yang lolos cek', 'Ketemu di tempat umum'],
+    heroProof: ['18+ only', 'Badge Verified buat yang lolos cek', 'Ketemu di tempat rame'],
     earlyAccessBadge: 'Early Access gratis',
-    earlyAccessCta: 'Gabung dulu',
+    earlyAccessCta: 'Gas daftar',
     howItWorks: {
       kicker: 'Simpel aja',
-      title: 'Kenalan dulu, atur bareng.',
+      title: 'Chat dulu, atur bareng.',
       steps: [
-        { title: 'Discover', sub: 'Temukan companion berdasarkan minat dan aktivitas' },
-        { title: 'Connect', sub: 'Kenalan lewat chat' },
-        { title: 'Make a Plan', sub: 'Diskusikan aktivitas, waktu, dan tempat' },
-        { title: 'Meet', sub: 'Kalau sama-sama setuju, nikmati bareng dengan aman' },
+        { title: 'Scroll', sub: 'Cari companion yang match aktivitas & vibe' },
+        { title: 'Chat', sub: 'Sapa dulu, cocok baru lanjut' },
+        { title: 'Atur bareng', sub: 'Ngapain, kapan, di mana — spill di chat' },
+        { title: 'Ketemu', sub: 'Kalau sama-sama gas, ketemu di tempat rame' },
       ],
     },
     toolbarKicker: 'CARI COMPANION',
@@ -48,52 +48,52 @@ export const productCopy = {
     defaultCategoryLabel: 'Semua aktivitas',
     cardTeaser: 'Siap kenalan',
     ctaProfile: 'Lihat profil',
-    filterEmptyTitle: 'Belum ada yang cocok',
-    filterEmptyLead: 'Coba ganti kota atau aktivitas.',
+    filterEmptyTitle: 'Belum ada yang match',
+    filterEmptyLead: 'Coba ganti kota atau aktivitas, terus gas lagi.',
     filterReset: 'Reset filter',
   },
   trustRail: [
-    'Badge Verified untuk yang lolos cek',
+    'Badge Verified buat yang lolos cek',
     'Pilih companion sesuai aktivitas',
-    'Harga pribadi? Diskusi di chat — platform tidak urus',
-    'Ketemu di tempat umum',
+    'Harga? Spill di chat — platform nggak urus',
+    'Ketemu di tempat rame',
   ],
   launchEmpty: {
     eyebrow: 'Masih Early Access',
-    title: 'Belum ada companion publik — mau jadi yang pertama kenalan?',
+    title: 'Belum ada companion live — mau jadi yang pertama?',
     lead:
-      'Daftar dulu. Nanti kalau companion yang cocok sudah available, kami kabari. Mau jadi companion juga? Join. PacaRent tidak menentukan harga antar pengguna.',
+      'Daftar dulu. Nanti kalau ada yang match, kita kabarin. Mau jadi companion juga? Gas. PacaRent nggak nentuin harga antar user.',
     steps: [
-      { title: 'Discover', sub: 'Browse aktivitas & profil' },
-      { title: 'Connect', sub: 'Kenalan lewat chat' },
-      { title: 'Make a Plan', sub: 'Atur aktivitas, waktu, tempat bareng' },
+      { title: 'Scroll', sub: 'Browse aktivitas & profil' },
+      { title: 'Chat', sub: 'Kenalan lewat chat' },
+      { title: 'Atur bareng', sub: 'Ngapain, kapan, di mana — bareng' },
     ],
-    ctaUser: 'Gabung Early Access',
+    ctaUser: 'Daftar gratis',
     ctaCompanion: 'Jadi Companion',
     ctaTerms: 'Baca S&K',
   },
   auth: {
     loginAsideKicker: 'Balik lagi?',
     loginAsideTitle: 'Lanjut kenalan.',
-    loginAsideLead: 'Profil yang kamu lihat dan chat yang belum selesai masih ada di sini.',
+    loginAsideLead: 'Profil yang lo cek dan chat yang nanggung masih di sini.',
     loginBullets: [
-      'Chat dan rencana tetap tersimpan.',
-      'Buka lagi profil yang kamu suka.',
-      'Ketemu pertama? Pilih tempat ramai.',
+      'Chat & rencana tetap tersimpan.',
+      'Buka lagi profil yang lo suka.',
+      'First meet? Pilih tempat rame.',
     ],
     loginHeading: 'Masuk ke PacaRent',
     loginSubmit: 'Masuk',
-    loginRegister: 'Belum punya akun? Bikin akun',
+    loginRegister: 'Belum punya akun? Bikin sekarang',
     registerAsideKicker: 'Bikin akun',
-    registerAsideTitle: 'Mulai dari sini.',
+    registerAsideTitle: 'Gas dari sini.',
     registerAsideLead:
-      'Temukan companion untuk ngopi, nonton, atau jalan-jalan. Kenalan dulu, atur aktivitas bareng. Gratis selama Early Access.',
+      'Cari companion buat ngopi, nonton, atau jalan. Chat dulu, atur bareng. Early Access masih gratis.',
     registerBullets: [
       '18+ dan profil yang jelas.',
-      'Pilih kota dan ceritakan sedikit tentang kamu.',
-      'Pertemuan pertama? Pilih tempat ramai.',
+      'Pilih kota, tulis sedikit tentang lo.',
+      'First meet? Tempat rame aja.',
     ],
-    registerHeading: 'Buat akun dulu',
+    registerHeading: 'Bikin akun dulu',
     registerSubmit: 'Daftar gratis',
   },
   nav: {

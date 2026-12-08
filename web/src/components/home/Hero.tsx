@@ -14,26 +14,26 @@ export default function Hero({ showRegister: _showRegister }: { showRegister: bo
       <div className="pr-wrap pr-hero-grid">
         <div className="pr-hero-copy">
           <p className="pr-early-pill">
-            <Sparkles size={12} aria-hidden /> EARLY ACCESS
+            <Sparkles size={12} aria-hidden /> EARLY ACCESS · MASIH GRATIS
           </p>
           <h1 id="hero-title" className="pr-hero-title">
-            <span className="pr-hero-title-line">Momen sederhana,</span>
-            <span className="pr-hero-title-accent">lebih seru berdua.</span>
+            <span className="pr-hero-title-line">Gabut sendirian?</span>
+            <span className="pr-hero-title-accent">Gas bareng aja.</span>
           </h1>
           <p className="pr-hero-lead">
-            Temukan companion buat ngopi, nonton, jalan-jalan, atau sekadar ngobrol. Kenalan dulu, lalu
-            atur momen seru bareng.
+            Cari companion buat ngopi, nonton, kondangan, atau ngabisin weekend. Chat dulu, vibes cocok
+            baru atur. No pressure.
           </p>
           <div className="pr-hero-cta">
             <a className="pr-btn pr-btn--primary pr-btn--lg" href="#hasil">
-              Temukan Companion
+              Cari Companion
             </a>
             <Link className="pr-btn pr-btn--ghost pr-btn--lg" to="/#cara-kerja">
-              Cara Kerjanya
+              Gimana caranya?
             </Link>
           </div>
           <p className="pr-hero-early">
-            Gratis bergabung selama <strong>Early Access</strong>.
+            Early Access masih <strong>gratis</strong>.
           </p>
           <ul className="pr-trust pr-trust--inline" aria-label="Komitmen keamanan PacaRent">
             {TRUST.map(({ icon: Icon, label }) => (
