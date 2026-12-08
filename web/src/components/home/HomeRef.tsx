@@ -70,21 +70,21 @@ export function RefHero({ loggedIn }: { loggedIn: boolean }) {
       <div className="hr-wrap hr-hero-grid">
         <div className="hr-hero-copy">
           <p className="hr-pill hr-rise" style={{ animationDelay: '0ms' }}>
-            <Zap size={13} aria-hidden /> Early Access – Gratis
+            <Zap size={13} aria-hidden /> Early Access · Masih gratis
           </p>
           <h1 id="hr-h1" className="hr-h1 hr-rise" style={{ animationDelay: '80ms' }}>
-            Momen sederhana, lebih seru berdua.
+            Gabut sendirian? Gas bareng aja.
           </h1>
           <p className="hr-lead hr-rise" style={{ animationDelay: '160ms' }}>
-            Temukan companion untuk ngopi, nonton, jalan-jalan, atau sekadar ngobrol. Kenalan dulu, match, dan
-            atur aktivitasnya.
+            Cari yang nemenin buat ngopi, nonton, kondangan, atau ngabisin weekend. Chat dulu, vibes cocok baru
+            atur. No pressure, no drama.
           </p>
           <div className="hr-cta hr-rise" style={{ animationDelay: '240ms' }}>
             <a className="hr-btn hr-btn--white" href="#hasil">
-              Mulai Cari Teman <span aria-hidden>→</span>
+              Gas cari companion <span aria-hidden>→</span>
             </a>
             <a className="hr-btn hr-btn--line" href="#cara-kerja">
-              <Play size={14} fill="currentColor" aria-hidden /> Lihat Cara Kerja
+              <Play size={14} fill="currentColor" aria-hidden /> Gimana caranya?
             </a>
           </div>
           <p className="hr-trust hr-rise" style={{ animationDelay: '320ms' }}>
@@ -94,8 +94,8 @@ export function RefHero({ loggedIn }: { loggedIn: boolean }) {
               ))}
             </span>
             <span>
-              <strong>{loggedIn ? 'Selamat datang kembali' : 'Khusus 18+'}</strong>
-              <small>Ketemuan di tempat umum · Tidak wajib ketemu</small>
+              <strong>{loggedIn ? 'Welcome back' : '18+ only'}</strong>
+              <small>Ketemu di tempat rame · Chat doang juga oke</small>
             </span>
           </p>
         </div>
@@ -143,7 +143,7 @@ export function RefHero({ loggedIn }: { loggedIn: boolean }) {
             <i />
           </span>
           <p className="hr-demo-note" aria-hidden>
-            Ilustrasi profil demo, bukan pengguna nyata.
+            Preview doang, bukan orang beneran.
           </p>
         </div>
       </div>
@@ -241,9 +241,9 @@ export function RefExplore(p: ExploreProps) {
         <Reveal className="hr-explore-head">
           <div>
             <h2 id="hr-explore-title" className="hr-h2">
-              Explore Companion
+              Siapa yang vibes-nya nyambung?
             </h2>
-            <p className="hr-sub">Temukan teman yang cocok dengan aktivitas dan minatmu.</p>
+            <p className="hr-sub">Scroll, pilih yang match, chat dulu. Fokus ke aktivitas &amp; vibe — bukan harga.</p>
           </div>
           <div className="hr-filters" id="profil">
             <Select
@@ -327,15 +327,15 @@ export function RefExplore(p: ExploreProps) {
               ))}
             </div>
             <p className="hr-note" role="note">
-              Ini contoh tampilan kartu. Belum ada profil live, daftar dulu biar bisa kenalan duluan.
+              Ini preview doang. Belum ada companion live. Daftar dulu biar nanti bisa nemu yang match.
             </p>
           </>
         )}
 
         {!p.loading && !p.loadError && p.partners.length === 0 && p.hasFilter && (
           <div className="hr-empty">
-            <h3>Belum ada yang cocok</h3>
-            <p>Coba ganti aktivitas atau kota, atau reset filter.</p>
+            <h3>Belum ada yang match</h3>
+            <p>Ganti filter atau reset, terus gas lagi.</p>
             <button type="button" className="hr-btn hr-btn--ink" onClick={p.onReset}>
               Reset filter
             </button>
@@ -349,10 +349,10 @@ export function RefExplore(p: ExploreProps) {
 /* ---------- Cara kerja ---------- */
 
 const STEPS = [
-  { icon: Search, title: 'Cari Companion' },
-  { icon: MessageCircle, title: 'Chat & Atur Aktivitas' },
-  { icon: CalendarCheck, title: 'Atur Janji Temu' },
-  { icon: Star, title: 'Nikmati Momen' },
+  { icon: Search, title: 'Scroll & pilih' },
+  { icon: MessageCircle, title: 'Chat dulu' },
+  { icon: CalendarCheck, title: 'Atur bareng' },
+  { icon: Star, title: 'Gas ketemu' },
 ];
 
 export function RefSteps() {
@@ -361,9 +361,9 @@ export function RefSteps() {
       <div className="hr-wrap hr-steps-grid">
         <Reveal>
           <h2 id="hr-steps-title" className="hr-steps-title">
-            Cara Kerja <em>PacaRent</em>
+            Gimana caranya? <em>Simpel.</em>
           </h2>
-          <p>Cuma 4 langkah mudah untuk mulai jalan bareng companion pilihanmu.</p>
+          <p>Empat langkah. Chat dulu, ketemu kalau sama-sama gas. Nggak wajib.</p>
         </Reveal>
         <ol className="hr-steps-list">
           {STEPS.map((s, i) => (
@@ -391,9 +391,9 @@ export function RefSteps() {
 /* ---------- Keamanan ---------- */
 
 const SAFE = [
-  { icon: IdCard, title: 'Verifikasi Identitas', body: 'Companion dengan badge Verified sudah melewati verifikasi.' },
-  { icon: Lock, title: 'Privasi Terjaga', body: 'Data dan percakapan kamu aman.' },
-  { icon: ShieldOff, title: 'Aturan yang Jelas', body: 'Dilarang aktivitas ilegal dan tidak pantas.' },
+  { icon: IdCard, title: 'Badge Verified', body: 'Yang lolos cek dapet badge. Bukan jaminan sempurna, tapi ada proses.' },
+  { icon: Lock, title: 'Privasi lo dihormati', body: 'Chat & data nggak buat dijual. Nggak nyaman? Block / report.' },
+  { icon: ShieldOff, title: 'Aturan jelas', body: 'No intim, no tipu-tipu, no toxic. Melanggar? Bisa kena banned.' },
 ];
 
 export function RefSafety() {
@@ -406,11 +406,11 @@ export function RefSafety() {
           </span>
           <div>
             <h2 id="hr-safety-title" className="hr-h2">
-              Aman itu wajib, bukan bonus.
+              Safety dulu, baru vibes.
             </h2>
             <p>
-              Kami menjaga kenyamanan kamu dengan verifikasi, aturan yang jelas, dan perlindungan privasi.{' '}
-              <Link to="/aturan">Community guidelines</Link>
+              Seru boleh, tapi consent &amp; tempat rame non-negotiable. Nggak nyaman? Cabut aja.{' '}
+              <Link to="/aturan">Baca aturan</Link>
             </p>
           </div>
         </Reveal>
@@ -434,24 +434,24 @@ export function RefSafety() {
 
 const FAQS = [
   {
-    q: 'Apa itu PacaRent?',
-    a: 'PacaRent adalah platform untuk menemukan companion (teman) yang bisa kamu ajak melakukan berbagai aktivitas seperti ngopi, nonton, jalan-jalan, dan lainnya.',
+    q: 'PacaRent itu apa sih?',
+    a: 'Tempat cari companion 18+ buat ngopi, nonton, kondangan, jalan, atau ngobrol. Chat dulu, atur bareng kalau vibes cocok.',
   },
   {
-    q: 'Bagaimana cara melakukan janji temu?',
-    a: 'Cari companion, kenalan lewat chat, lalu atur aktivitas, waktu, dan tempat umum yang nyaman buat kalian berdua.',
+    q: 'Mau ketemu, caranya gimana?',
+    a: 'Pilih profil, sapa di chat, spill rencana (ngapain / kapan / di mana). Kalau dua-duanya gas, ketemu di tempat rame.',
   },
   {
-    q: 'Apakah PacaRent aman?',
-    a: 'Khusus 18+, ketemuan di tempat umum, ada fitur lapor dan blokir, serta aturan komunitas yang jelas. Tidak wajib ketemu.',
+    q: 'Aman nggak?',
+    a: '18+ only, first meet di tempat rame, ada report & block. Chat doang juga oke — nggak wajib ketemu.',
   },
   {
-    q: 'Apakah ada batasan aktivitas?',
-    a: 'Ada. Layanan seksual, pemaksaan, penipuan, dan aktivitas ilegal dilarang. Pelanggaran bisa berujung pembatasan akun.',
+    q: 'Ada yang dilarang?',
+    a: 'Ada. Layanan intim, pemaksaan, tipu-tipu, dan ilegal = banned. Melanggar bisa kena batasan akun.',
   },
   {
-    q: 'Bagaimana sistem pembayarannya?',
-    a: 'Selama Early Access semua fitur inti gratis. PacaRent tidak memproses pembayaran antar pengguna dan tidak menentukan harga.',
+    q: 'Bayarannya gimana?',
+    a: 'Early Access fitur inti gratis. Kita nggak proses bayar antar user dan nggak nentuin harga. Urusan uang? Antar kalian di luar app.',
   },
 ];
 
@@ -461,9 +461,9 @@ export function RefFaq() {
       <div className="hr-wrap hr-faq-grid">
         <Reveal>
           <h2 id="hr-faq-title" className="hr-h2">
-            Pertanyaan yang Sering Muncul
+            FAQ biar nggak overthinking
           </h2>
-          <p className="hr-sub">Jawaban singkat seputar PacaRent.</p>
+          <p className="hr-sub">Jawaban singkat, tanpa basa-basi.</p>
         </Reveal>
         <div className="hr-faq-list">
           {FAQS.map((f, i) => (
@@ -497,14 +497,14 @@ export function RefFinal({ loggedIn }: { loggedIn: boolean }) {
             <img className="p3" src={luna.moodImage} alt="" width={130} height={170} />
           </div>
           <div className="hr-final-copy">
-            <h2 id="hr-final-title">Rencana seru dimulai dari kenalan.</h2>
-            <p>Gabung sekarang dan temukan companion yang cocok dengan aktivitas dan kepribadianmu.</p>
+            <h2 id="hr-final-title">Weekend kosong? Cari yang nemenin.</h2>
+            <p>Masih gratis. Cari yang vibes-nya nyambung, chat dulu, baru gas.</p>
             <div className="hr-cta">
               <Link className="hr-btn hr-btn--white hr-btn--sm" to={loggedIn ? '/profile' : '/register'}>
-                {loggedIn ? 'Lihat Profil' : 'Gabung Gratis Sekarang'} <span aria-hidden>→</span>
+                {loggedIn ? 'Ke profil' : 'Daftar gratis'} <span aria-hidden>→</span>
               </Link>
               <a className="hr-btn hr-btn--line hr-btn--sm" href="#hasil">
-                Jelajahi Companion
+                Gas explore
               </a>
             </div>
           </div>
