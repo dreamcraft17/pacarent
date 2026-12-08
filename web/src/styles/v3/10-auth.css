@@ -15,15 +15,21 @@
 .v3-auth--art .v3-form .v3-field input:not([type='checkbox']):not([type='radio']) { width: 100%; min-height: 50px; padding: 0 3rem 0 2.8rem; border: 1.5px solid #d8d8e3; border-radius: 999px; background: #fff; font: inherit; font-weight: 600; }
 .v3-auth--art .v3-form .v3-field input:not([type='checkbox']):not([type='radio']):focus-visible { outline: 3px solid rgb(255 40 101 / 25%); border-color: #ff2865; }
 .v3-field-toggle { position: absolute; right: 0.5rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 50%; background: transparent; color: #3b3b52; cursor: pointer; }
-.v3-auth--art .v3-form > button[type='submit'] { background: #18182d; color: #fff; box-shadow: none; }
-.v3-auth--art .v3-form > button[type='submit']:hover { background: #2a2a47; }
-.v3-auth--art .v3-link { color: #ff2865; font-weight: 800; }
+.v3-auth--art .v3-form > button[type='submit'] { background: #ff2865; color: #fff; border-radius: 999px; box-shadow: 0 8px 20px rgb(255 40 101 / 28%); }
+.v3-auth--art .v3-form > button[type='submit']:hover { background: #e61f58; }
+.v3-auth--art .v3-link { color: #ff2865; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.v3-auth--art .v3-form .v3-field input:not([type='checkbox']):not([type='radio']) { box-shadow: 0 2px 8px rgb(24 24 45 / 6%); }
+.v3-auth--art { position: relative; overflow: hidden; }
+.v3-auth--art::before, .v3-auth--art::after { content: ''; position: absolute; pointer-events: none; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd3e0' d='M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z'/%3E%3C/svg%3E"); }
+.v3-auth--art::before { top: -1.2rem; right: -1.6rem; width: 7rem; height: 7rem; opacity: 0.8; }
+.v3-auth--art::after { top: 1rem; right: 4.2rem; width: 2.6rem; height: 2.6rem; opacity: 0.9; transform: rotate(-12deg); }
 
 @media (min-width: 800px) {
   .v3-auth--art { display: grid; grid-template-columns: 0.9fr 1.1fr; max-width: 62rem; min-height: 31rem; }
   .v3-auth--art .v3-auth-art {
     display: block; width: 100%; height: 100%; object-fit: cover; object-position: 30% center;
-    -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent);
+    -webkit-mask: no-repeat 0 0 / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H88C96 25 80 42 90 62C95 76 88 90 92 100H0Z'/%3E%3C/svg%3E");
+    mask: no-repeat 0 0 / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H88C96 25 80 42 90 62C95 76 88 90 92 100H0Z'/%3E%3C/svg%3E");
   }
   .v3-auth--art .v3-auth-body { display: flex; flex-direction: column; justify-content: center; padding: 1rem 1rem 1rem 0; }
 }
