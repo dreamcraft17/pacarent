@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BadgeCheck, MapPin, MessageCircle, ShieldCheck, Star, UserRound } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, CalendarDays, Check, ChevronLeft, ChevronRight, Heart, Info, MapPin, MessageCircle, Share2, ShieldCheck, Star, Tag, UserRound, Users } from 'lucide-react';
 import { api, apiAssetUrl } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { productCopy } from '../copy/productCopy';
@@ -17,6 +17,8 @@ export default function PartnerDetailPage() {
   const [openingMessage, setOpeningMessage] = useState('');
   const [msg, setMsg] = useState('');
   const [sending, setSending] = useState(false);
+  const [slide, setSlide] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   const load = () => {
     if (!id) return;
@@ -83,6 +85,26 @@ export default function PartnerDetailPage() {
     s.toLowerCase() === 'sewa pacar' ? 'Teman jalan' : s,
   );
   const avg = reviews.length ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length : 0;
+  const gallery: string[] = ((profile?.galleryUrls as string[] | undefined)?.length ? profile.galleryUrls : photoSrc ? [profile?.photoUrl] : [])
+    .map((u: string) => apiAssetUrl(u))
+    .filter(Boolean);
+  const slideIdx = gallery.length ? Math.min(slide, gallery.length - 1) : 0;
+  const go = (d: number) => setSlide((slideIdx + d + gallery.length) % gallery.length);
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: profile?.fullName, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    } catch {
+      /* dibatalkan */
+    }
+  };
+  const schedule: string | undefined = pp?.scheduleLabel;
+  const groupType: string | undefined = pp?.groupTypeLabel;
   const goToForm = () => {
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     formRef.current?.querySelector('textarea')?.focus({ preventScroll: true });
@@ -106,48 +128,94 @@ export default function PartnerDetailPage() {
         <div className="pr-detail-grid">
           <div className="pr-detail-main">
             <div className="pr-detail-photo">
-              {photoSrc ? (
-                <img src={photoSrc} alt={`Foto ${profile?.fullName ?? 'talent'}`} decoding="async" />
+              {gallery.length ? (
+                <img src={gallery[slideIdx]} alt={`Foto ${profile?.fullName ?? 'talent'}`} decoding="async" />
               ) : (
                 <div className="pr-card-ph" aria-hidden>
                   <UserRound size={72} strokeWidth={1.3} />
                   <span>Foto belum ditambah</span>
                 </div>
               )}
+              {gallery.length > 1 && (
+                <>
+                  <span className="pr-detail-count">{slideIdx + 1} / {gallery.length}</span>
+                  <button type="button" className="pr-detail-nav pr-detail-nav--prev" onClick={() => go(-1)} aria-label="Foto sebelumnya">
+                    <ChevronLeft size={20} aria-hidden />
+                  </button>
+                  <button type="button" className="pr-detail-nav pr-detail-nav--next" onClick={() => go(1)} aria-label="Foto berikutnya">
+                    <ChevronRight size={20} aria-hidden />
+                  </button>
+                  <div className="pr-detail-dots" aria-hidden>
+                    {gallery.map((_, i) => (
+                      <i key={i} className={i === slideIdx ? 'is-on' : undefined} />
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
 
-            <section className="pr-detail-card" aria-labelledby="about-title">
-              <div className="pr-detail-badges">
-                <span className="pr-badge pr-badge--inline">
-                  <BadgeCheck size={14} aria-hidden /> {productCopy.booking.profileVerified}
-                </span>
-                {data.pendampingPro && (
-                  <span className="pr-badge pr-badge--inline">Talent Pro</span>
-                )}
-              </div>
-              <h1 id="about-title">{profile?.fullName}</h1>
-              <p className="pr-card-city">
-                <MapPin size={14} aria-hidden /> {profile?.city}
-                {reviews.length > 0 && (
-                  <span className="pr-rating">
-                    <Star size={14} aria-hidden fill="currentColor" /> {avg.toFixed(1)} <small>({reviews.length})</small>
+            <section className="pr-detail-card pr-detail-id" aria-labelledby="about-title">
+              <div className="pr-detail-id-text">
+                <div className="pr-detail-badges">
+                  <span className="pr-badge pr-badge--inline">
+                    <BadgeCheck size={14} aria-hidden /> {productCopy.booking.profileVerified}
                   </span>
-                )}
-              </p>
-              {pp?.bio && <p className="pr-detail-bio">{pp.bio}</p>}
+                  {data.pendampingPro && <span className="pr-badge pr-badge--inline">Talent Pro</span>}
+                </div>
+                <h1 id="about-title">{profile?.fullName}</h1>
+                <p className="pr-card-city">
+                  <MapPin size={14} aria-hidden /> {profile?.city}
+                  {reviews.length > 0 && (
+                    <span className="pr-rating">
+                      <Star size={14} aria-hidden fill="currentColor" /> {avg.toFixed(1)} <small>({reviews.length})</small>
+                    </span>
+                  )}
+                </p>
+                {pp?.bio && <p className="pr-detail-bio">{pp.bio}</p>}
+              </div>
+              <div className="pr-detail-actions">
+                <button type="button" className="pr-icon-btn" onClick={share} aria-label="Bagikan profil" title={copied ? 'Link disalin' : 'Bagikan'}>
+                  <Share2 size={20} aria-hidden />
+                </button>
+                <button type="button" className="pr-icon-btn" disabled aria-label="Favorit (segera hadir)" title="Favorit segera hadir">
+                  <Heart size={20} aria-hidden />
+                </button>
+              </div>
             </section>
 
-            <section className="pr-detail-card" aria-labelledby="svc-title">
-              <h2 id="svc-title">Bisa diajak buat</h2>
-              {pp?.serviceDescription && <p className="pr-detail-bio">{pp.serviceDescription}</p>}
-              {services.length > 0 ? (
-                <ul className="pr-tags pr-tags--lg">
-                  {services.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="pr-muted">Belum ada daftar kegiatan. Tanyakan langsung lewat chat.</p>
+            <section className="pr-detail-card pr-detail-facts" aria-label="Ringkasan">
+              <div>
+                <Tag size={22} aria-hidden />
+                <div>
+                  <h2>Bisa diajak buat</h2>
+                  {services.length > 0 ? (
+                    <ul className="pr-tags pr-tags--lg">
+                      {services.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="pr-muted">Tanyakan langsung lewat chat.</p>
+                  )}
+                </div>
+              </div>
+              {schedule && (
+                <div>
+                  <CalendarDays size={22} aria-hidden />
+                  <div>
+                    <h2>Jadwal</h2>
+                    <p className="pr-muted">{schedule}</p>
+                  </div>
+                </div>
+              )}
+              {groupType && (
+                <div>
+                  <Users size={22} aria-hidden />
+                  <div>
+                    <h2>Tipe</h2>
+                    <p className="pr-muted">{groupType}</p>
+                  </div>
+                </div>
               )}
             </section>
 
@@ -156,14 +224,18 @@ export default function PartnerDetailPage() {
                 <ShieldCheck size={20} aria-hidden /> Biar tetap aman
               </h2>
               <ul>
-                <li>{productCopy.booking.form.policyChat}</li>
-                <li>{productCopy.booking.form.policySafety}</li>
-                <li>{productCopy.booking.form.policySchedule}</li>
+                {[productCopy.booking.form.policyChat, productCopy.booking.form.policySafety, productCopy.booking.form.policySchedule].map((t) => (
+                  <li key={t}>
+                    <Check size={16} aria-hidden /> <span>{t}</span>
+                  </li>
+                ))}
               </ul>
             </section>
 
             <section className="pr-detail-card" aria-labelledby="rev-title">
-              <h2 id="rev-title">{productCopy.booking.reviewsTitle}</h2>
+              <h2 id="rev-title">
+                <MessageCircle size={22} aria-hidden /> {productCopy.booking.reviewsTitle}
+              </h2>
               {reviews.length === 0 && <p className="pr-muted">{productCopy.booking.reviewsEmpty}</p>}
               <ul className="pr-reviews">
                 {reviews.map((r) => (
@@ -180,7 +252,9 @@ export default function PartnerDetailPage() {
 
           <aside className="pr-detail-side" ref={formRef} id="mulai-chat">
             <form className="pr-detail-card pr-book" onSubmit={startChat} aria-labelledby="book-title">
-              <h2 id="book-title">{productCopy.booking.detailPanel}</h2>
+              <h2 id="book-title">
+                <span className="pr-book-ico"><MessageCircle size={22} aria-hidden /></span> {productCopy.booking.detailPanel}
+              </h2>
               <p className="pr-muted">{productCopy.booking.form.openingLead}</p>
               <label htmlFor="opening-message">{productCopy.booking.form.notes}</label>
               <textarea
@@ -189,7 +263,9 @@ export default function PartnerDetailPage() {
                 onChange={(e) => setOpeningMessage(e.target.value)}
                 placeholder={productCopy.booking.form.openingPlaceholder}
                 rows={5}
+                maxLength={300}
               />
+              <small className="pr-book-count">{openingMessage.length}/300</small>
               <div className="pr-starters" aria-label="Pilihan pembuka chat">
                 <span>{chatCopy.openingPrompt}</span>
                 <div>
@@ -201,12 +277,13 @@ export default function PartnerDetailPage() {
                 </div>
               </div>
               <button type="submit" className="pr-btn pr-btn--primary pr-btn--lg pr-book-go" disabled={sending}>
-                <MessageCircle size={18} aria-hidden /> {sending ? 'Lagi buka chat…' : productCopy.booking.submit}
+                <MessageCircle size={18} aria-hidden /> {sending ? 'Lagi buka chat…' : 'Mulai Chat'}
               </button>
               {msg && <p className="pr-form-error" role="alert">{msg}</p>}
               <p className="pr-book-fine">
-                Sebelum lanjut, baca <Link to="/syarat">S&amp;K</Link>. Chat tidak wajib berlanjut ke pertemuan.
-                PacaRent tidak menentukan harga antar pengguna.
+                <Info size={16} aria-hidden />
+                <span>Sebelum lanjut, baca <Link to="/syarat">S&amp;K</Link>. Chat tidak wajib berlanjut ke pertemuan.
+                PacaRent tidak menentukan harga antar pengguna.</span>
               </p>
             </form>
           </aside>
