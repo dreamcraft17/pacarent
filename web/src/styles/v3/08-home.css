@@ -1139,14 +1139,17 @@
 .pr-footer-logo { height: 2.5rem; width: auto; box-sizing: content-box; background: #fff; padding: 0.5rem 0.9rem; border-radius: 0.9rem; }
 .pr-footer p { margin: 0.65rem 0 0; line-height: 1.55; max-width: 22rem; }
 .pr-footer-fine { color: rgb(255 255 255 / 62%); font-size: 0.86rem; }
-.pr-footer-title { margin: 0 0 0.75rem; color: #fff; font-size: 0.88rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.pr-footer-title { margin: 0 0 0.75rem; color: #fff; font-size: 1.1rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
 .pr-footer ul { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
 .pr-footer a { color: rgb(255 255 255 / 78%); text-decoration: none; }
 .pr-footer a:hover { color: #ffb3c7; text-decoration: none; }
 .pr-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-top: 2.25rem; padding-top: 1.15rem; border-top: 1px solid rgb(255 255 255 / 12%); color: rgb(255 255 255 / 55%); font-size: 0.82rem; }
 .pr-footer .pr-wrap { max-width: none; padding-inline: clamp(1.25rem, 4vw, 3rem); }
 @media (max-width: 767px) { .pr-footer { padding-bottom: 5.5rem; } }
-@media (min-width: 768px) { .pr-footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1.15fr; gap: 2.25rem; } }
+@media (min-width: 768px) {
+  .pr-footer-grid { grid-template-columns: 1.5fr 1fr 1fr 1.15fr; gap: 2.25rem; }
+  .pr-footer-grid > nav, .pr-footer-grid > div:last-child { border-left: 1px solid rgb(255 255 255 / 12%); padding-left: 2.25rem; }
+}
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) {

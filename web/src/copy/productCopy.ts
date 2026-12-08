@@ -83,7 +83,8 @@ export const productCopy = {
     ],
     loginHeading: 'Masuk ke PacaRent',
     loginSubmit: 'Masuk',
-    loginRegister: 'Belum punya akun? Bikin sekarang',
+    loginRegisterPrompt: 'Belum punya akun?',
+    loginRegister: 'Bikin sekarang',
     registerAsideKicker: 'Bikin akun',
     registerAsideTitle: 'Gas dari sini.',
     registerAsideLead:

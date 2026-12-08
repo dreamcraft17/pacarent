@@ -9,32 +9,26 @@ export default function SiteFooter() {
           <img src="/pacarent-logo.png" alt="PacaRent" width={1200} height={395} className="pr-footer-logo" />
           <p>{productCopy.brandTag}</p>
           <p className="pr-footer-fine">
-            18+ only. Ketemu di tempat rame. Early Access masih gratis. PacaRent nggak nentuin harga antar user.
+            Early Access masih gratis. PacaRent nggak nentuin harga antar user.
           </p>
         </div>
-        <nav aria-label="Produk">
-          <h2 className="pr-footer-title">Produk</h2>
+        <nav aria-label="Jelajahi">
+          <h2 className="pr-footer-title">Jelajahi</h2>
           <ul>
             <li>
               <Link to="/">Explore</Link>
             </li>
             <li>
-              <Link to="/#cara-kerja">Cara kerja</Link>
+              <Link to="/#cara-kerja">Cara Kerja</Link>
             </li>
             <li>
               <Link to="/mitra/daftar">Jadi Companion</Link>
             </li>
-            <li>
-              <Link to="/#early-access">Early Access</Link>
-            </li>
           </ul>
         </nav>
-        <nav aria-label="Keamanan &amp; legal">
-          <h2 className="pr-footer-title">Keamanan &amp; Legal</h2>
+        <nav aria-label="Safety">
+          <h2 className="pr-footer-title">Safety</h2>
           <ul>
-            <li>
-              <Link to="/#keamanan">Safety</Link>
-            </li>
             <li>
               <Link to="/aturan">Community Guidelines</Link>
             </li>
@@ -44,9 +38,9 @@ export default function SiteFooter() {
           </ul>
         </nav>
         <div>
-          <h2 className="pr-footer-title">Bantuan</h2>
+          <h2 className="pr-footer-title">Kendala atau laporan?</h2>
           <p className="pr-footer-fine">
-            Kendala atau laporan? Kabari lewat chat di aplikasi — tim kami baca semuanya.
+            Kabari lewat chat di aplikasi — tim kami baca semuanya.
           </p>
         </div>
       </div>

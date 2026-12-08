@@ -118,7 +118,8 @@ export default function LoginPage() {
         <button type="submit">{c.loginSubmit}</button>
       </form>
       )}
-      <p style={{ marginTop: '0.75rem' }}>
+      <p className="v3-auth-switch">
+        {c.loginRegisterPrompt}{' '}
         <Link className="v3-link" to="/register" state={from !== '/bookings' ? { from } : undefined}>
           {c.loginRegister}
         </Link>
