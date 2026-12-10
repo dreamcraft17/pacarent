@@ -63,7 +63,7 @@ export default function LoginPage() {
       title={c.loginAsideTitle}
       lead={c.loginAsideLead}
       bullets={[...c.loginBullets]}
-      art="/home/auth-duo.webp"
+      art="/home/auth-photo.jpg"
     >
       <h2>{c.loginHeading}</h2>
       {otpDestination ? (
