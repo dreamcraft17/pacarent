@@ -23,7 +23,7 @@ export const SAMPLE_COMPANIONS: SampleCompanion[] = [
     city: 'Jakarta Selatan',
     intro: 'Suka coffee date & ngobrol santai. Cocok dinner atau plus-one kondangan.',
     activities: ['Coffee Date', 'Dinner'],
-    moodImage: '/home/demo/demo-alya.webp',
+    moodImage: '/home/demo/demo-alya.jpg',
     tone: 'rose',
   },
   {
@@ -33,7 +33,7 @@ export const SAMPLE_COMPANIONS: SampleCompanion[] = [
     city: 'Jakarta Barat',
     intro: 'Teman jalan fleksibel — nonton, keliling kota, atau nemenin acara.',
     activities: ['Nonton', 'Jalan-jalan'],
-    moodImage: '/home/demo/demo-raka.webp',
+    moodImage: '/home/demo/demo-raka.jpg',
     tone: 'sand',
   },
   {
@@ -43,7 +43,7 @@ export const SAMPLE_COMPANIONS: SampleCompanion[] = [
     city: 'Tangerang',
     intro: 'Suka event, traveling singkat, hangout di tempat rame.',
     activities: ['Event', 'Travel'],
-    moodImage: '/home/demo/demo-luna.webp',
+    moodImage: '/home/demo/demo-luna.jpg',
     tone: 'lilac',
   },
 ];
