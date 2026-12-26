@@ -2,19 +2,17 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BadgeCheck,
-  CalendarHeart,
   ChevronDown,
   ChevronRight,
   Coffee,
   Heart,
   IdCard,
+  Leaf,
   Lock,
   MapPin,
   MessageCircle,
   Play,
   Search,
-  ShieldCheck,
-  ShieldOff,
   Sparkles,
   Star,
   Users,
@@ -349,11 +347,76 @@ export function RefExplore(p: ExploreProps) {
 
 /* ---------- Cara kerja ---------- */
 
+function GlossHeart({ id, className }: { id: string; className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 72 66" aria-hidden>
+      <defs>
+        <linearGradient id={`${id}-g`} x1="18" y1="6" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ff8fb6" />
+          <stop offset="0.45" stopColor="#ff4d88" />
+          <stop offset="1" stopColor="#f01868" />
+        </linearGradient>
+      </defs>
+      <path
+        fill={`url(#${id}-g)`}
+        d="M36 62C16 48 4 36 4 22 4 12 12 5 21 5c6 0 11 3 15 8 4-5 9-8 15-8 9 0 17 7 17 17 0 14-12 26-32 40Z"
+      />
+      <ellipse cx="24" cy="20" rx="8" ry="5" fill="#fff" opacity="0.38" transform="rotate(-28 24 20)" />
+    </svg>
+  );
+}
+
+function StepGlyph({ name }: { name: 'search' | 'chat' | 'plan' | 'meet' }) {
+  const common = {
+    width: 30,
+    height: 30,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2.05,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+  if (name === 'search') {
+    return (
+      <svg {...common}>
+        <circle cx="11" cy="11" r="6.4" />
+        <path d="M20 20.2 16.2 16.4" />
+      </svg>
+    );
+  }
+  if (name === 'chat') {
+    return (
+      <svg {...common}>
+        <path d="M5 17.5 4 21l3.6-1.4A8.4 8.4 0 1 0 5 17.5Z" />
+        <circle cx="9" cy="12" r="0.7" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="0.7" fill="currentColor" stroke="none" />
+        <circle cx="15" cy="12" r="0.7" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (name === 'plan') {
+    return (
+      <svg {...common}>
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2.4" />
+        <path d="M8 3.5v3.2M16 3.5v3.2M3.5 10h17" />
+        <path d="M12 17.2s-2.6-1.6-2.6-3.3c0-1.1.8-1.8 1.7-1.8.6 0 1 .3 1.3.8.3-.5.8-.8 1.3-.8.9 0 1.7.7 1.7 1.8 0 1.7-2.6 3.3-2.6 3.3Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="m12 3.4 2.3 4.7 5.2.8-3.8 3.6.9 5.2L12 15.3 7.4 17.7l.9-5.2-3.8-3.6 5.2-.8L12 3.4Z" />
+    </svg>
+  );
+}
+
 const STEPS = [
-  { icon: Search, title: 'Scroll & pilih' },
-  { icon: MessageCircle, title: 'Chat dulu' },
-  { icon: CalendarHeart, title: 'Atur bareng' },
-  { icon: Star, title: 'Gas ketemu' },
+  { glyph: 'search' as const, title: 'Scroll & pilih' },
+  { glyph: 'chat' as const, title: 'Chat dulu' },
+  { glyph: 'plan' as const, title: 'Atur bareng' },
+  { glyph: 'meet' as const, title: 'Gas ketemu' },
 ];
 
 export function RefSteps() {
@@ -362,31 +425,31 @@ export function RefSteps() {
       <div className="hr-steps-deco" aria-hidden>
         <span className="hr-steps-blob hr-steps-blob--tl" />
         <span className="hr-steps-blob hr-steps-blob--br" />
-        <Heart className="hr-steps-heart hr-steps-heart--lg" fill="currentColor" />
-        <Heart className="hr-steps-heart hr-steps-heart--sm" fill="currentColor" />
-        <Heart className="hr-steps-heart hr-steps-heart--r" fill="currentColor" />
+        <GlossHeart id="hs-sm" className="hr-steps-heart hr-steps-heart--sm" />
+        <GlossHeart id="hs-lg" className="hr-steps-heart hr-steps-heart--lg" />
+        <GlossHeart id="hs-r" className="hr-steps-heart hr-steps-heart--r" />
       </div>
       <div className="hr-wrap hr-steps-grid">
         <Reveal>
-          <h2 id="hr-steps-title" className="hr-steps-title">
+          <p className="hr-steps-kicker">
             Gimana caranya?
-            <span className="hr-steps-kicker">
-              Simpel!
-              <span className="hr-steps-burst" aria-hidden>
-                <i />
-                <i />
-                <i />
-              </span>
+            <span className="hr-steps-burst" aria-hidden>
+              <i />
+              <i />
+              <i />
             </span>
+          </p>
+          <h2 id="hr-steps-title" className="hr-steps-title">
+            Simpel banget!
           </h2>
-          <p>Empat langkah. Chat dulu, ketemu kalau sama-sama gas. Nggak wajib.</p>
+          <p>Cuma 4 langkah. Chat dulu, ketemu kalau sama-sama gas. Nggak ribet! 😉</p>
         </Reveal>
         <ol className="hr-steps-list">
           {STEPS.map((s, i) => (
             <li key={s.title}>
               <Reveal delay={i * 110}>
                 <span className="hr-step-ico">
-                  <s.icon size={28} strokeWidth={2.15} aria-hidden />
+                  <StepGlyph name={s.glyph} />
                   <b>{i + 1}</b>
                   {i === STEPS.length - 1 && (
                     <span className="hr-steps-burst hr-steps-burst--step" aria-hidden>
@@ -400,7 +463,7 @@ export function RefSteps() {
                 {i < STEPS.length - 1 && (
                   <span className="hr-step-link" aria-hidden>
                     <span className="hr-step-arrow">
-                      <ChevronRight size={12} strokeWidth={2.6} />
+                      <ChevronRight size={11} strokeWidth={3} />
                     </span>
                   </span>
                 )}
@@ -409,8 +472,8 @@ export function RefSteps() {
           ))}
         </ol>
       </div>
-      <svg className="hr-steps-wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden>
-        <path d="M0 22C160 54 340 56 520 34 700 12 860 0 1040 16c180 16 280 36 400 18V56H0Z" />
+      <svg className="hr-steps-wave" viewBox="0 0 1440 72" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 18C180 62 360 70 560 42 760 14 940 6 1140 28c140 16 220 30 300 18V72H0Z" />
       </svg>
     </section>
   );
@@ -419,9 +482,22 @@ export function RefSteps() {
 /* ---------- Keamanan ---------- */
 
 const SAFE = [
-  { icon: IdCard, title: 'Badge Verified', body: 'Yang lolos cek dapet badge. Bukan jaminan sempurna, tapi ada proses.' },
-  { icon: Lock, title: 'Privasi lo dihormati', body: 'Chat & data nggak buat dijual. Nggak nyaman? Block / report.' },
-  { icon: ShieldOff, title: 'Aturan jelas', body: 'No intim, no tipu-tipu, no toxic. Melanggar? Bisa kena banned.' },
+  {
+    icon: IdCard,
+    title: 'Badge Verified',
+    body: 'Yang lolos cek dapet badge. Bukan jaminan sempurna, tapi ada proses.',
+    verified: true,
+  },
+  {
+    icon: Lock,
+    title: 'Privasi dilindungi',
+    body: 'Chat & data nggak buat dijual. Nggak nyaman? Block / report aja.',
+  },
+  {
+    icon: Leaf,
+    title: 'Aturan jelas',
+    body: 'No intim, no tipu-tipu, no toxic. Melanggar? Bisa kena banned.',
+  },
 ];
 
 export function RefSafety() {
@@ -430,27 +506,42 @@ export function RefSafety() {
       <div className="hr-wrap hr-safety-grid">
         <Reveal className="hr-safety-intro">
           <span className="hr-shield" aria-hidden>
-            <ShieldCheck size={44} />
+            <svg viewBox="0 0 88 88">
+              <path d="M18 22c8-8 18-12 26-12s18 4 26 12v22c0 16-12 28-26 34C30 72 18 60 18 44V22Z" fill="#ff4d88" />
+              <path d="M24 26c6-6 14-9 20-9s14 3 20 9v18c0 13-9 22-20 27-11-5-20-14-20-27V26Z" fill="#ff7aa8" />
+              <path
+                fill="#fff"
+                d="M44 58s-12-7.2-12-15.2c0-4.6 3.4-7.6 7.2-7.6 2.4 0 4.2 1.2 4.8 3 .6-1.8 2.4-3 4.8-3 3.8 0 7.2 3 7.2 7.6C56 50.8 44 58 44 58Z"
+              />
+              <path d="M16 18l3 7M22 12l1 8M12 24l7 2" stroke="#ff4d88" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
           </span>
           <div>
-            <h2 id="hr-safety-title" className="hr-h2">
-              Safety dulu, baru vibes.
+            <h2 id="hr-safety-title" className="hr-safety-title">
+              Vibes aman,
+              <span className="hr-safety-pill">
+                all good!
+                <Sparkles className="hr-safety-spark" size={16} aria-hidden />
+              </span>
             </h2>
-            <p>
-              Seru boleh, tapi consent &amp; tempat rame non-negotiable. Nggak nyaman? Cabut aja.{' '}
-              <Link to="/aturan">Baca aturan</Link>
-            </p>
+            <p>Seru boleh, tapi tetap aman &amp; nyaman. Gabut selalu jaga komunitasnya.</p>
+            <Link className="hr-safety-link" to="/aturan">
+              Baca aturan <span aria-hidden>→</span>
+            </Link>
           </div>
         </Reveal>
         <ul className="hr-safe-cards">
           {SAFE.map((s, i) => (
-            <Reveal key={s.title} delay={i * 100}>
-              <li>
+            <li key={s.title}>
+              <Reveal delay={i * 100}>
                 <s.icon size={26} aria-hidden />
-                <strong>{s.title}</strong>
+                <strong>
+                  {s.title}
+                  {s.verified && <BadgeCheck size={16} aria-label="Verified" />}
+                </strong>
                 <span>{s.body}</span>
-              </li>
-            </Reveal>
+              </Reveal>
+            </li>
           ))}
         </ul>
       </div>
