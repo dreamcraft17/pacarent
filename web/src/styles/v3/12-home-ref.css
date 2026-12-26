@@ -35,7 +35,11 @@
   position: relative;
   padding: 7.5rem 0 4.5rem;
   color: #fff;
-  background: radial-gradient(120% 90% at 85% 10%, #ff4d8d 0%, transparent 55%), linear-gradient(135deg, #f72565 0%, #d8145a 100%);
+  background-color: #f72565;
+  background-image: url('/home/hero-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   overflow: hidden;
 }
 .hr-hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 2rem; align-items: center; }
