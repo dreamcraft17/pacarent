@@ -46,7 +46,6 @@ export default function SiteFooter() {
       </div>
       <div className="pr-wrap pr-footer-bottom">
         <span>© {new Date().getFullYear()} PacaRent</span>
-        <span className="pr-footer-fine">Companion discovery · Early Access</span>
       </div>
     </footer>
   );
