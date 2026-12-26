@@ -2,8 +2,9 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BadgeCheck,
-  CalendarCheck,
+  CalendarHeart,
   ChevronDown,
+  ChevronRight,
   Coffee,
   Heart,
   IdCard,
@@ -26,7 +27,7 @@ import { trackBookingStarted, trackDiscoveryAction } from '../../lib/analytics';
 import { setBookingSource } from '../../lib/viewport';
 import type { Partner } from './TalentCard';
 
-/* Homepage "ref" — mengikuti desain referensi (pink hero, explore, cara kerja gelap, aman, FAQ, CTA).
+/* Homepage "ref" — mengikuti desain referensi (pink hero, explore, cara kerja pink, aman, FAQ, CTA).
    Gaya + animasi: styles/v3/12-home-ref.css (.hr-*). */
 
 export type Filters = { category: string; city: string; gender: string };
@@ -351,39 +352,66 @@ export function RefExplore(p: ExploreProps) {
 const STEPS = [
   { icon: Search, title: 'Scroll & pilih' },
   { icon: MessageCircle, title: 'Chat dulu' },
-  { icon: CalendarCheck, title: 'Atur bareng' },
+  { icon: CalendarHeart, title: 'Atur bareng' },
   { icon: Star, title: 'Gas ketemu' },
 ];
 
 export function RefSteps() {
   return (
     <section className="hr-steps" id="cara-kerja" aria-labelledby="hr-steps-title">
+      <div className="hr-steps-deco" aria-hidden>
+        <span className="hr-steps-blob hr-steps-blob--tl" />
+        <span className="hr-steps-blob hr-steps-blob--br" />
+        <Heart className="hr-steps-heart hr-steps-heart--lg" fill="currentColor" />
+        <Heart className="hr-steps-heart hr-steps-heart--sm" fill="currentColor" />
+        <Heart className="hr-steps-heart hr-steps-heart--r" fill="currentColor" />
+      </div>
       <div className="hr-wrap hr-steps-grid">
         <Reveal>
           <h2 id="hr-steps-title" className="hr-steps-title">
-            Gimana caranya? <em>Simpel.</em>
+            Gimana caranya?
+            <span className="hr-steps-kicker">
+              Simpel!
+              <span className="hr-steps-burst" aria-hidden>
+                <i />
+                <i />
+                <i />
+              </span>
+            </span>
           </h2>
           <p>Empat langkah. Chat dulu, ketemu kalau sama-sama gas. Nggak wajib.</p>
         </Reveal>
         <ol className="hr-steps-list">
           {STEPS.map((s, i) => (
-            <Reveal key={s.title} delay={i * 110}>
-              <li>
+            <li key={s.title}>
+              <Reveal delay={i * 110}>
                 <span className="hr-step-ico">
-                  <s.icon size={26} aria-hidden />
+                  <s.icon size={28} strokeWidth={2.15} aria-hidden />
                   <b>{i + 1}</b>
+                  {i === STEPS.length - 1 && (
+                    <span className="hr-steps-burst hr-steps-burst--step" aria-hidden>
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  )}
                 </span>
                 <span className="hr-step-name">{s.title}</span>
                 {i < STEPS.length - 1 && (
-                  <span className="hr-step-arrow" aria-hidden>
-                    →
+                  <span className="hr-step-link" aria-hidden>
+                    <span className="hr-step-arrow">
+                      <ChevronRight size={12} strokeWidth={2.6} />
+                    </span>
                   </span>
                 )}
-              </li>
-            </Reveal>
+              </Reveal>
+            </li>
           ))}
         </ol>
       </div>
+      <svg className="hr-steps-wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 22C160 54 340 56 520 34 700 12 860 0 1040 16c180 16 280 36 400 18V56H0Z" />
+      </svg>
     </section>
   );
 }
