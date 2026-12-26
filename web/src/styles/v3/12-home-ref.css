@@ -286,16 +286,98 @@
 
 /* ---------- CTA akhir ---------- */
 .hr-final { padding: 0.5rem 0 3rem; }
-.hr-final-card { position: relative; display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 1rem; padding: 1.6rem 2rem; border-radius: 1.8rem; color: #fff; background: linear-gradient(135deg, #f72565, #d8145a); overflow: hidden; }
-.hr-final-card::after { content: ''; position: absolute; right: -2rem; bottom: -3rem; width: 11rem; height: 11rem; border-radius: 50%; background: rgb(255 255 255 / 10%); animation: hr-pulse 4s ease-in-out infinite; }
-.hr-final-photos { position: relative; height: 11rem; }
-.hr-final-photos img { position: absolute; object-fit: cover; border-radius: 1rem; border: 4px solid #fff; box-shadow: 0 12px 24px rgb(80 0 30 / 30%); }
-.hr-final-photos .p1 { left: 0; top: 1.5rem; width: 6.5rem; height: 8.5rem; rotate: -8deg; animation: hr-float-l 6s ease-in-out infinite; }
-.hr-final-photos .p2 { left: 5rem; top: 0; width: 7.5rem; height: 9.5rem; z-index: 2; animation: hr-float 5s ease-in-out infinite; }
-.hr-final-photos .p3 { left: 11rem; top: 2rem; width: 6rem; height: 8rem; rotate: 8deg; animation: hr-float-r 7s ease-in-out infinite; }
+.hr-final-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.95fr) 1.25fr;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 16.5rem;
+  padding: 1.8rem 2.2rem 2rem;
+  border-radius: 2rem;
+  color: #fff;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 90% at 12% 20%, #ff6b9d 0%, transparent 52%),
+    radial-gradient(70% 80% at 88% 90%, #ff7eab 0%, transparent 48%),
+    linear-gradient(115deg, #f72565 0%, #ff3d84 52%, #ff5c9a 100%);
+}
+.hr-final-card::before,
+.hr-final-card::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgb(255 170 196 / 28%);
+}
+.hr-final-card::before { left: -4rem; bottom: -6.5rem; width: 18rem; height: 10rem; }
+.hr-final-card::after { right: -3rem; bottom: -7rem; width: 20rem; height: 11rem; background: rgb(255 140 176 / 32%); }
+.hr-final-deco { position: absolute; inset: 0; pointer-events: none; }
+.hr-final-heart { position: absolute; color: rgb(255 255 255 / 82%); fill: none; stroke-width: 2.2; }
+.hr-final-heart--a { width: 1.7rem; height: 1.7rem; left: 1.4rem; top: 1.1rem; rotate: -18deg; }
+.hr-final-heart--b { width: 1.35rem; height: 1.35rem; left: 8.8rem; top: 1.6rem; rotate: 12deg; }
+.hr-final-heart--c { width: 1.5rem; height: 1.5rem; left: 1.1rem; bottom: 2.2rem; rotate: -8deg; }
+.hr-final-heart--d { width: 1.45rem; height: 1.45rem; right: 18%; bottom: 4.4rem; rotate: 16deg; }
+.hr-final-heart--e { width: 1.8rem; height: 1.8rem; right: 1.5rem; top: 42%; rotate: 10deg; }
+.hr-final-photos { position: relative; z-index: 1; height: 13.2rem; }
+.hr-final-photos img {
+  position: absolute;
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: 1.15rem;
+  border: 5px solid #fff;
+  box-shadow: 0 14px 28px rgb(80 0 30 / 28%);
+}
+.hr-final-photos .p1 { left: 1.4rem; top: 1.3rem; width: 8.1rem; height: 10.2rem; rotate: -12deg; z-index: 1; }
+.hr-final-photos .p2 { left: 7.4rem; top: 0.7rem; width: 8.4rem; height: 10.6rem; rotate: 9deg; z-index: 2; }
+.hr-final-badge {
+  position: absolute;
+  z-index: 3;
+  left: 1.1rem;
+  top: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--hr-pink);
+  box-shadow: 0 6px 14px rgb(80 0 30 / 18%);
+}
 .hr-final-copy { position: relative; z-index: 1; }
-.hr-final-copy h2 { margin: 0 0 0.4rem; font: 900 clamp(1.7rem, 3.4vw, 2.3rem)/1.05 var(--font-display, var(--font-body)); }
-.hr-final-copy p { margin: 0 0 1rem; font-size: 0.92rem; }
+.hr-final-kicker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0.55rem;
+  padding: 0.28rem 0.95rem 0.32rem;
+  border-radius: 999px;
+  background: #ffe14a;
+  color: #7a1840;
+  font: 900 1.15rem/1 var(--font-display, var(--font-body));
+}
+.hr-final-burst { position: absolute; right: -1.15rem; top: -0.2rem; width: 1.1rem; height: 1.1rem; }
+.hr-final-burst i {
+  position: absolute;
+  height: 3px;
+  border-radius: 3px;
+  background: #ffe14a;
+  transform-origin: left center;
+}
+.hr-final-burst i:nth-child(1) { width: 0.7rem; left: 0.1rem; top: 0.5rem; rotate: -58deg; }
+.hr-final-burst i:nth-child(2) { width: 0.75rem; left: 0.38rem; top: 0.58rem; rotate: -16deg; }
+.hr-final-burst i:nth-child(3) { width: 0.48rem; left: 0.34rem; top: 0.82rem; rotate: 28deg; }
+.hr-final-copy h2 {
+  margin: 0 0 0.55rem;
+  max-width: 18ch;
+  font: 900 clamp(1.55rem, 3vw, 2.15rem)/1.12 var(--font-display, var(--font-body));
+}
+.hr-final-copy h2 span,
+.hr-final-copy p span { color: #ffe14a; }
+.hr-final-chat { display: inline-block; margin-left: 0.35rem; vertical-align: -0.2rem; color: #fff; }
+.hr-final-copy > p:not(.hr-final-kicker) { margin: 0 0 1.05rem; font-size: 0.95rem; line-height: 1.45; }
+.hr-final-copy .hr-final-kicker { margin: 0 0 0.55rem; }
+.hr-final .hr-btn--white { color: var(--hr-pink); }
 
 /* ---------- Animasi masuk ---------- */
 .hr-reveal { opacity: 0; translate: 0 22px; transition: opacity 600ms ease, translate 600ms ease; }
@@ -334,8 +416,12 @@ body.pr-route-home .pr-footer-logo { filter: none; }
   .hr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hr-steps-grid, .hr-safety-grid, .hr-faq-grid { grid-template-columns: 1fr; }
   .hr-steps-grid p { max-width: 28rem; }
-  .hr-final-card { grid-template-columns: 1fr; }
-  .hr-final-photos { height: 10rem; }
+  .hr-final-card { grid-template-columns: 1fr; padding: 1.5rem 1.3rem 1.7rem; }
+  .hr-final-photos { height: 12.4rem; max-width: 18rem; margin-inline: auto; }
+  .hr-final-copy { text-align: center; }
+  .hr-final-copy h2 { max-width: none; }
+  .hr-final .hr-cta { justify-content: center; }
+  .hr-final-heart--d, .hr-final-heart--e { display: none; }
 }
 @media (max-width: 760px) {
   .hr-hero { padding: 6rem 0 4rem; }
@@ -349,17 +435,20 @@ body.pr-route-home .pr-footer-logo { filter: none; }
   .hr-step-link { display: none; }
   .hr-step-name { white-space: normal; }
   .hr-safe-cards { grid-template-columns: 1fr; }
+  .hr-final-photos .p1 { left: 0.6rem; width: 7.4rem; height: 9.4rem; }
+  .hr-final-photos .p2 { left: 6.3rem; width: 7.6rem; height: 9.6rem; }
 }
 
 /* ---------- Perbaikan kontras (override gaya global h2/select) ---------- */
-.hr .hr-steps-title, .hr .hr-final-copy h2, .hr .hr-final-copy p { color: #fff; }
+.hr .hr-steps-title, .hr .hr-final-copy h2, .hr .hr-final-copy > p:not(.hr-final-kicker) { color: #fff; }
 .hr .hr-steps-kicker { color: var(--hr-pink); }
+.hr .hr-final-copy .hr-final-kicker { color: #7a1840; }
 .hr .hr-select select { background: transparent !important; color: inherit !important; border: 0 !important; box-shadow: none !important; min-height: 0; padding-left: 0; }
 .hr .hr-select select option { background: #fff; color: #19182d; }
 .hr .hr-select--dark select { color: #fff !important; }
-.hr-final-photos { height: 12rem; }
-.hr-final-photos .p1 { width: 7rem; height: 9rem; }
-.hr-final-photos .p3 { left: 12rem; width: 6.5rem; height: 8.5rem; }
+.hr .hr-final-copy h2 span,
+.hr .hr-final-copy p span { color: #ffe14a; }
+.hr .hr-final-kicker { color: #7a1840; }
 
 /* Perbaikan: .pr-nav-actions (display:flex) menimpa --desktop di mobile, jadi tombol dobel. */
 .pr-nav-actions.pr-nav-actions--desktop { display: none; }

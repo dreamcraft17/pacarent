@@ -514,19 +514,41 @@ export function RefFaq() {
 /* ---------- CTA akhir ---------- */
 
 export function RefFinal({ loggedIn }: { loggedIn: boolean }) {
-  const [alya, raka, luna] = SAMPLE_COMPANIONS;
+  const [alya, , luna] = SAMPLE_COMPANIONS;
   return (
     <section className="hr-final" id="early-access" aria-labelledby="hr-final-title">
       <div className="hr-wrap">
         <Reveal className="hr-final-card">
+          <div className="hr-final-deco" aria-hidden>
+            <Heart className="hr-final-heart hr-final-heart--a" />
+            <Heart className="hr-final-heart hr-final-heart--b" />
+            <Heart className="hr-final-heart hr-final-heart--c" />
+            <Heart className="hr-final-heart hr-final-heart--d" />
+            <Heart className="hr-final-heart hr-final-heart--e" />
+          </div>
           <div className="hr-final-photos" aria-hidden>
-            <img className="p1" src={raka.moodImage} alt="" width={140} height={180} />
-            <img className="p2" src={alya.moodImage} alt="" width={160} height={200} />
-            <img className="p3" src={luna.moodImage} alt="" width={130} height={170} />
+            <span className="hr-final-badge">
+              <Heart size={16} fill="currentColor" />
+            </span>
+            <img className="p1" src={alya.moodImage} alt="" width={180} height={220} />
+            <img className="p2" src={luna.moodImage} alt="" width={180} height={220} />
           </div>
           <div className="hr-final-copy">
-            <h2 id="hr-final-title">Weekend kosong? Cari yang nemenin.</h2>
-            <p>Masih gratis. Cari yang vibes-nya nyambung, chat dulu, baru gas.</p>
+            <p className="hr-final-kicker">
+              Gabut?
+              <span className="hr-final-burst" aria-hidden>
+                <i />
+                <i />
+                <i />
+              </span>
+            </p>
+            <h2 id="hr-final-title">
+              Yuk cari temen ngobrol, hangout, atau sekadar <span>chit-chat!</span>
+              <MessageCircle className="hr-final-chat" size={28} aria-hidden />
+            </h2>
+            <p>
+              Masih gratis kok. Temuin yang sefrekuensi, kenalan dulu, terus <span>gas!</span>
+            </p>
             <div className="hr-cta">
               <Link className="hr-btn hr-btn--white hr-btn--sm" to={loggedIn ? '/profile' : '/register'}>
                 {loggedIn ? 'Ke profil' : 'Daftar gratis'} <span aria-hidden>→</span>
