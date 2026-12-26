@@ -34,7 +34,7 @@ export function HomeHero({ loggedIn }: { loggedIn: boolean }) {
       <div className="hv6-wrap hv6-hero-grid">
         <div className="hv6-hero-copy">
           <p className="hv6-pill">
-            <Sparkles size={13} aria-hidden /> Early Access · Masih gratis
+            <Sparkles size={13} aria-hidden /> Early Access
           </p>
           <h1 id="hv6-h1" className="hv6-h1">
             Gabut sendirian?
