@@ -69,7 +69,7 @@ export function RefHero({ loggedIn }: { loggedIn: boolean }) {
       <div className="hr-wrap hr-hero-grid">
         <div className="hr-hero-copy">
           <p className="hr-pill hr-rise" style={{ animationDelay: '0ms' }}>
-            <Zap size={13} aria-hidden /> Early Access · Masih gratis
+            <Zap size={13} aria-hidden /> Early Access
           </p>
           <h1 id="hr-h1" className="hr-h1 hr-rise" style={{ animationDelay: '80ms' }}>
             Gabut sendirian? Gas bareng aja.

@@ -14,7 +14,7 @@ export default function Hero({ showRegister: _showRegister }: { showRegister: bo
       <div className="pr-wrap pr-hero-grid">
         <div className="pr-hero-copy">
           <p className="pr-early-pill">
-            <Sparkles size={12} aria-hidden /> EARLY ACCESS · MASIH GRATIS
+            <Sparkles size={12} aria-hidden /> EARLY ACCESS
           </p>
           <h1 id="hero-title" className="pr-hero-title">
             <span className="pr-hero-title-line">Gabut sendirian?</span>
